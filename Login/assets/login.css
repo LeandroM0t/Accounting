@@ -21,7 +21,7 @@
 }
 
 body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-family: 'Montserrat', sans-serif;
     color: var(--text);
     background: var(--white);
 }
@@ -58,6 +58,7 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 10px;
+    margin-left: 8px;
     font-size: 30px;
     font-weight: 750;
 }
@@ -66,14 +67,15 @@ a:hover {
 }
 
 .brand-icon {
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    background: var(--primary);
-    color: white;
-    border-radius: 7px;
-    font-size: 18px;
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+}
+
+.brand-wordmark {
+    width: 112px;
+    height: auto;
+    object-fit: contain;
 }
 
 .brand-content {
@@ -143,14 +145,24 @@ a:hover {
 
 .feature-icon {
     flex-shrink: 0;
-    width: 25px;
-    height: 25px;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
     color: var(--primary-dark);
     background: #f0f3ff;
     border-radius: 6px;
     font-size: 14px;
+}
+
+.feature-heading .feature-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.feature-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
 .feature strong {
@@ -239,24 +251,64 @@ a:hover {
     box-shadow: 0 0 0 3px rgba(73, 104, 213, 0.10);
 }
 
+.email-wrapper {
+    position: relative;
+}
+
+.email-wrapper input {
+    padding-right: 50px;
+}
+
+.email-icon {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+
 .password-wrapper {
     position: relative;
 }
 
 .password-wrapper input {
-    padding-right: 76px;
+    padding-right: 50px;
 }
 
 .password-toggle {
     position: absolute;
+    display: grid;
+    place-items: center;
     top: 50%;
-    right: 12px;
+    right: 7px;
+    width: 36px;
+    height: 36px;
     transform: translateY(-50%);
     border: none;
     background: transparent;
-    color: var(--primary-dark-dark);
-    font-size: 12px;
+    color: var(--muted);
     cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--primary-b);
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+}
+
+.password-toggle .eye-off-icon,
+.password-toggle.is-visible .eye-icon {
+    display: none;
+}
+
+.password-toggle.is-visible .eye-off-icon {
+    display: block;
 }
 
 /*Form Options*/

@@ -5,13 +5,25 @@ const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 const loginMessage = document.getElementById("loginMessage");
 
+loginForm.querySelectorAll("input[required]").forEach(function (input) {
+    input.addEventListener("invalid", function () {
+        input.setCustomValidity(
+            input.validity.valueMissing ? "Preencha esta janela primeiro." : ""
+        );
+    });
+
+    input.addEventListener("input", function () {
+        input.setCustomValidity("");
+    });
+});
+
 // Show / Hide password
 
 togglePassword.addEventListener("click", function() {
 
     if (passwordInput.type === "password") {
         passwordInput.type = "text";
-        togglePassword.textContent = "ocultar";
+        togglePassword.classList.add("is-visible");
         togglePassword.setAttribute(
             "aria-label",
             "Ocultar palavra-passe"
@@ -20,7 +32,7 @@ togglePassword.addEventListener("click", function() {
 
     else {
         passwordInput.type = "password";
-        togglePassword.textContent = "Mostrar";
+        togglePassword.classList.remove("is-visible");
         togglePassword.setAttribute(
             "aria-label",
             "Mostrar palavra-passe"
