@@ -13,6 +13,8 @@ const invoiceDueDate = document.getElementById("invoiceDueDate");
 const invoiceDiscount = document.getElementById("invoiceDiscount");
 const companySwitcher = document.getElementById("companySwitcher");
 const companyMenu = document.getElementById("companyMenu");
+const settingsMenuToggle = document.getElementById("settingsMenuToggle");
+const settingsSubmenu = document.getElementById("settingsSubmenu");
 const dashboardShell = document.querySelector(".dashboard-shell");
 const sidebarToggle = document.getElementById("sidebarToggle");
 let activeStatus = "all";
@@ -32,10 +34,22 @@ function closeCompanyMenu() {
     companySwitcher.setAttribute("aria-expanded", "false");
 }
 
+function closeSettingsMenu() {
+    settingsSubmenu.hidden = true;
+    settingsMenuToggle.setAttribute("aria-expanded", "false");
+}
+
 companySwitcher.addEventListener("click", function () {
     const isOpening = companyMenu.hidden;
     companyMenu.hidden = !isOpening;
     companySwitcher.setAttribute("aria-expanded", String(isOpening));
+});
+
+settingsMenuToggle.addEventListener("click", function () {
+    const isOpening = settingsSubmenu.hidden;
+    settingsSubmenu.hidden = !isOpening;
+    settingsMenuToggle.setAttribute("aria-expanded", String(isOpening));
+    if (isOpening) closeCompanyMenu();
 });
 
 document.getElementById("manageCompanies").addEventListener("click", function () {
@@ -47,12 +61,21 @@ document.addEventListener("click", function (event) {
     if (!event.target.closest(".company-menu")) {
         closeCompanyMenu();
     }
+    if (!event.target.closest(".settings-menu")) {
+        closeSettingsMenu();
+    }
 });
 
 document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !companyMenu.hidden) {
-        closeCompanyMenu();
-        companySwitcher.focus();
+    if (event.key === "Escape") {
+        if (!companyMenu.hidden) {
+            closeCompanyMenu();
+            companySwitcher.focus();
+        }
+        if (!settingsSubmenu.hidden) {
+            closeSettingsMenu();
+            settingsMenuToggle.focus();
+        }
     }
 });
 

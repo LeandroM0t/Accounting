@@ -46,7 +46,7 @@
         <nav class="side-nav" aria-label="Navegação principal">
           <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>Dashboard</a>
           <a class="nav-link is-active" href="facturas.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></svg>Facturas <small>24</small></a>
-          <a class="nav-link" href="#clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>Clientes</a>
+          <a class="nav-link" href="#clients"><img class="nav-icon-image" src="assets/public-relation.png" alt="" />Clientes</a>
           <a class="nav-link" href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10" /></svg>Produtos</a>
           <a class="nav-link" href="#subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /><path d="M17 8a6 6 0 0 1 2 4M7 16a6 6 0 0 1-2-4" /></svg>Subscrições <small class="nav-caption">Em breve</small></a>
           <a class="nav-link" href="#licences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h5" /><circle cx="16" cy="17" r="3" /><path d="m14.7 19.7-.7 2 2-1 2 1-.7-2" /></svg>Licenças</a>
@@ -55,7 +55,22 @@
         </nav>
 
         <div class="sidebar-bottom">
-          <a class="nav-link" href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" /></svg>Opções ou serviços</a>
+          <div class="settings-menu">
+            <button class="nav-link settings-menu-toggle" id="settingsMenuToggle" type="button" aria-label="Opções ou serviços" aria-expanded="false" aria-controls="settingsSubmenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" /></svg>
+              Opções ou serviços
+              <svg class="submenu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div class="settings-submenu" id="settingsSubmenu" role="group" aria-label="Opções" hidden>
+              <a class="settings-submenu-link" id="usersPermissionsLink" href="utilizadores.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3" />
+                  <path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" />
+                </svg>
+                <span>Utilizadores e permissões</span>
+              </a>
+            </div>
+          </div>
           <a class="nav-link" href="mailto:billing@finora.ao"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.2-1.8 2.7M12 17h.01" /></svg>Ajuda e suporte</a>
           <div class="user-profile">
             <span class="avatar">CP</span><span><strong>Carlos Pacavira</strong><small>Administrador</small></span>

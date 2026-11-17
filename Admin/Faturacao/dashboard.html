@@ -114,12 +114,7 @@
             Facturas <small>24</small>
           </a>
           <a class="nav-link" href="#clients">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="9" cy="8" r="3" />
-              <path
-                d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3"
-              />
-            </svg>
+            <img class="nav-icon-image" src="assets/public-relation.png" alt="" />
             Clientes
           </a>
           <a class="nav-link" href="#products">
@@ -151,15 +146,25 @@
         </nav>
 
         <div class="sidebar-bottom">
-          <a class="nav-link" href="#settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-              <path
-                d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z"
-              />
-            </svg>
-            Opções ou serviços
-          </a>
+          <div class="settings-menu">
+            <button class="nav-link settings-menu-toggle" id="settingsMenuToggle" type="button" aria-label="Opções" aria-expanded="false" aria-controls="settingsSubmenu">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+                <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" />
+              </svg>
+              Opções
+              <svg class="submenu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div class="settings-submenu" id="settingsSubmenu" role="group" aria-label="Opções" hidden>
+              <a class="settings-submenu-link" id="usersPermissionsLink" href="utilizadores.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3" />
+                  <path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" />
+                </svg>
+                <span>Utilizadores e permissões</span>
+              </a>
+            </div>
+          </div>
           <a class="nav-link" href="mailto:billing@finora.ao">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -743,20 +748,37 @@
       </div>
     </div>
 
-    <dialog class="invoice-dialog" id="invoiceDialog" aria-labelledby="invoiceDialogTitle">
+    <dialog
+      class="invoice-dialog"
+      id="invoiceDialog"
+      aria-labelledby="invoiceDialogTitle"
+    >
       <form method="dialog" id="invoiceForm">
         <div class="dialog-heading">
           <div>
             <h2 id="invoiceDialogTitle">Criar factura</h2>
-            <p>Adicione os serviços, reveja os valores e crie uma nova factura.</p>
-            <span class="invoice-company-label">ADMINISTRAÇÃO · ST. ANDREWS</span>
+            <p>
+              Adicione os serviços, reveja os valores e crie uma nova factura.
+            </p>
+            <span class="invoice-company-label"
+              >ADMINISTRAÇÃO · ST. ANDREWS</span
+            >
           </div>
-          <button class="dialog-close" id="closeInvoiceDialog" type="button" aria-label="Fechar">×</button>
+          <button
+            class="dialog-close"
+            id="closeInvoiceDialog"
+            type="button"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
         </div>
 
         <div class="invoice-form-grid">
           <label class="invoice-field invoice-field-full">
-            <span class="invoice-field-label">Cliente <span aria-hidden="true">*</span></span>
+            <span class="invoice-field-label"
+              >Cliente <span aria-hidden="true">*</span></span
+            >
             <select name="client" id="invoiceClient" required>
               <option value="">Seleccione um cliente</option>
             </select>
@@ -776,41 +798,89 @@
           </label>
 
           <label class="invoice-field">
-            <span class="invoice-field-label">Data de emissão <span aria-hidden="true">*</span></span>
-            <input name="issueDate" id="invoiceIssueDate" type="date" required />
+            <span class="invoice-field-label"
+              >Data de emissão <span aria-hidden="true">*</span></span
+            >
+            <input
+              name="issueDate"
+              id="invoiceIssueDate"
+              type="date"
+              required
+            />
           </label>
           <label class="invoice-field">
-            <span class="invoice-field-label">Data de vencimento <span aria-hidden="true">*</span></span>
+            <span class="invoice-field-label"
+              >Data de vencimento <span aria-hidden="true">*</span></span
+            >
             <input name="dueDate" id="invoiceDueDate" type="date" required />
           </label>
         </div>
 
-        <section class="invoice-items-section" aria-labelledby="invoiceItemsTitle">
+        <section
+          class="invoice-items-section"
+          aria-labelledby="invoiceItemsTitle"
+        >
           <h3 id="invoiceItemsTitle">Produtos e serviços</h3>
           <div class="invoice-item-head" aria-hidden="true">
-            <span>Produto / serviço</span><span>Qtd.</span><span>Preço · <span class="currency-label">Kz</span></span><span></span>
+            <span>Produto / serviço</span><span>Qtd.</span
+            ><span>Preço · <span class="currency-label">Kz</span></span
+            ><span></span>
           </div>
           <div id="invoiceItems" class="invoice-items">
             <div class="invoice-item-row">
-              <label class="visually-hidden">Produto ou serviço
+              <label class="visually-hidden"
+                >Produto ou serviço
                 <select name="itemName" class="item-name" required>
-                  <option value="Identidade de marca">Identidade de marca</option>
-                  <option value="Serviços de faturação">Serviços de faturação</option>
-                  <option value="Consultoria contabilística">Consultoria contabilística</option>
+                  <option value="Identidade de marca">
+                    Identidade de marca
+                  </option>
+                  <option value="Serviços de faturação">
+                    Serviços de faturação
+                  </option>
+                  <option value="Consultoria contabilística">
+                    Consultoria contabilística
+                  </option>
                   <option value="Outro serviço">Outro serviço</option>
                 </select>
               </label>
-              <label class="visually-hidden">Quantidade
-                <input name="quantity" class="item-quantity" type="number" min="1" step="1" value="1" required />
+              <label class="visually-hidden"
+                >Quantidade
+                <input
+                  name="quantity"
+                  class="item-quantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value="1"
+                  required
+                />
               </label>
-              <label class="visually-hidden">Preço unitário
-                <input name="price" class="item-price" type="number" min="0" step="0.01" value="12500" required />
+              <label class="visually-hidden"
+                >Preço unitário
+                <input
+                  name="price"
+                  class="item-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value="12500"
+                  required
+                />
               </label>
-              <button class="remove-invoice-item" type="button" aria-label="Remover linha" disabled>×</button>
+              <button
+                class="remove-invoice-item"
+                type="button"
+                aria-label="Remover linha"
+                disabled
+              >
+                ×
+              </button>
             </div>
           </div>
           <button class="add-invoice-item" id="addInvoiceItem" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
             Adicionar linha
           </button>
         </section>
@@ -825,15 +895,33 @@
             </select>
           </label>
           <label class="invoice-field">
-            <span class="invoice-field-label">Desconto · <span class="currency-label">Kz</span></span>
-            <input name="discount" id="invoiceDiscount" type="number" min="0" step="0.01" value="0" />
+            <span class="invoice-field-label"
+              >Desconto · <span class="currency-label">Kz</span></span
+            >
+            <input
+              name="discount"
+              id="invoiceDiscount"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+            />
           </label>
         </div>
 
         <dl class="invoice-totals">
-          <div><dt>Subtotal</dt><dd id="invoiceSubtotal">0.00 Kz</dd></div>
-          <div><dt>Imposto / desconto</dt><dd id="invoiceTaxDiscount">0.00 Kz</dd></div>
-          <div class="invoice-grand-total"><dt>Total da factura</dt><dd id="invoiceTotal">0.00 Kz</dd></div>
+          <div>
+            <dt>Subtotal</dt>
+            <dd id="invoiceSubtotal">0.00 Kz</dd>
+          </div>
+          <div>
+            <dt>Imposto / desconto</dt>
+            <dd id="invoiceTaxDiscount">0.00 Kz</dd>
+          </div>
+          <div class="invoice-grand-total">
+            <dt>Total da factura</dt>
+            <dd id="invoiceTotal">0.00 Kz</dd>
+          </div>
         </dl>
 
         <label class="invoice-field invoice-note-field">
@@ -843,13 +931,33 @@
 
         <label class="invoice-email-option">
           <input name="sendEmail" type="checkbox" checked />
-          <span><strong>Enviar a factura por e-mail após a criação</strong><small>O envio por e-mail depende da configuração do serviço de faturação.</small></span>
+          <span
+            ><strong>Enviar a factura por e-mail após a criação</strong
+            ><small
+              >O envio por e-mail depende da configuração do serviço de
+              faturação.</small
+            ></span
+          >
         </label>
 
         <div class="dialog-actions">
-          <span class="dialog-currency-note">Valores em <span class="currency-label">Kz</span></span>
-          <button class="button button-secondary" id="cancelInvoice" type="button">Cancelar</button>
-          <button class="button button-primary" id="saveInvoice" value="default">Criar factura</button>
+          <span class="dialog-currency-note"
+            >Valores em <span class="currency-label">Kz</span></span
+          >
+          <button
+            class="button button-secondary"
+            id="cancelInvoice"
+            type="button"
+          >
+            Cancelar
+          </button>
+          <button
+            class="button button-primary"
+            id="saveInvoice"
+            value="default"
+          >
+            Criar factura
+          </button>
         </div>
       </form>
     </dialog>
