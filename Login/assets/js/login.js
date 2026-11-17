@@ -11,7 +11,6 @@ loginForm.querySelectorAll("input[required]").forEach(function (input) {
             input.validity.valueMissing ? "Preencha esta janela primeiro." : ""
         );
     });
-
     input.addEventListener("input", function () {
         input.setCustomValidity("");
     });
@@ -57,17 +56,5 @@ loginForm.addEventListener("submit", function (event){
     }
 
     loginMessage.textContent = "Inerface concluída. A autenticação será configurada no servidor.";
-
-});
-
-
-//Password recovery
-
-document.getElementById("forgotPassword").addEventListener("click", function (event) {
-
-    event.preventDefault();
-
-    loginMessage.style.color = "#4698d5";
-    loginMessage.textContent = "A recuperação da palavra passe será implementada numa etapa prosterior."
 
 });
