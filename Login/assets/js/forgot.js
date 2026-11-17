@@ -4,7 +4,9 @@ const recoveryMessage = document.getElementById("recoveryMessage");
 
 recoveryEmail.addEventListener("invalid", function () {
     recoveryEmail.setCustomValidity(
-        recoveryEmail.validity.valueMissing ? "Preencha esta janela primeiro." : ""
+        recoveryEmail.validity.valueMissing
+            ? "Insira o seu email primeiro para prosseguir."
+            : ""
     );
 });
 
