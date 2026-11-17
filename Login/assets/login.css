@@ -426,6 +426,22 @@ a:hover {
     height: 17px;
 }
 
+.notice-icon--badge {
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6f7f1;
+    color: #008f70;
+}
+
+.notice-icon--badge svg {
+    width: 14px;
+    height: 14px;
+}
+
 .access-notice p {
     color: var(--muted);
     font-size: 12px;
