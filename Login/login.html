@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Finora - Aplicativo de Faturação" />
+    <title>Login | Finora</title>
+    <link rel="stylesheet" href="../Login/assets/login.css" />
+    <script src="../Login/assets/js/login.js" defer></script>
+  </head>
+  <body>
+    <main class="login-layout">
+      <!--Left side panel-->
+      <section class="brand-panel">
+        <a href="../Index.html" class="brand">
+          <span class="brand-icon">"</span>
+          <span>Finora</span>
+        </a>
+
+        <!--Here starts the logo and the name of the app-->
+        <div class="brand-content">
+          <p class="company-name">Finora . Aplicativo de faturação</p>
+
+          <h1>
+            Uma plataforma de contabilidade <br />
+            moderna, segura e acessível.
+          </h1>
+
+          <p class="brand-description">
+            Simplifique a gestão. Potencie o seu negócio. <br />
+            Mais controlo. Mais Eficiência. Um parceiro para o seu crescimento
+          </p>
+
+          <!--Here starts the cards for the sayings of the company-->
+          <div class="features-card">
+            <div class="feature-heading">
+              <span class="feature-icon">º</span>
+              <strong>Confiança</strong>
+              <span class="feature-tag">. Tudo num só lugar</span>
+            </div>
+
+            <div class="feature">
+              <span class="feature-icon">ª</span>
+              <div>
+                <strong>Inovação</strong>
+                <p>
+                  Consulte as suas faturas e descarregue os documentos em PDF.
+                </p>
+              </div>
+            </div>
+
+            <div class="feature">
+              <span class="feature-icon">ç</span>
+              <div>
+                <strong>Parceria</strong>
+                <p>
+                  Pague com confiança e acompanhe o estado de cada pagamento.
+                </p>
+              </div>
+            </div>
+
+            <div class="feature">
+              <span class="feature-icon">ç</span>
+              <div>
+                <strong>Crescimento</strong>
+                <p>Acesso protegido & tudo a tempo e hora</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!--Here is the footer-->
+        <footer class="brand-footer">@ 2026 Finora . Make Labs</footer>
+      </section>
+
+      <!--Right side panel-->
+      <section class="form-panel">
+        <!--This will be the container where the login form will be-->
+        <div class="login-container">
+          <p class="form-eyebrow">Login</p>
+
+          <h2>Bem-vindo de volta</h2>
+
+          <p class="form-description">
+            Entre com o email associado à sua conta.
+          </p>
+
+          <!--Here is where i start the form-->
+          <form id="loginForm">
+            <!--Email -->
+            <div class="form-group">
+              <label for="email">Email</label>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Introduza o seu email"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <!--Password -->
+            <div class="form-group">
+              <label for="password">Palavra-passe</label>
+
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Introduza a sua palavra-passe"
+                  autocomplete="current-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="password-toggle"
+                  aria-label="Mostrar palavra-passe"
+                >
+                  Mostrar
+                </button>
+              </div>
+            </div>
+
+            <!--Options -->
+            <div class="form-options">
+              <label class="remember-option">
+                <input type="checkbox" id="rememberMe" name="rememberMe" />
+
+                <span>Lembrar-me</span>
+              </label>
+
+              <a href="../Login/forgot.html" id="forgotPassword">
+                Esqueceu a palavra-passe
+              </a>
+
+              <!--This is for the submission of the form -->
+              <button type="submit" class="login-button">Entrar</button>
+
+              <p
+                id="loginMessage"
+                class="login-message"
+                role="status"
+                aria-live="polite"
+              ></p>
+            </div>
+          </form>
+
+          <!--Notifications-->
+          <div class="access-notice">
+            <span class="notice-icon">~</span>
+
+            <p>
+              Após entrar, as permissões da sua conta determinam o acesso ao
+              portal do cliente ou a à Área administrativa.
+            </p>
+          </div>
+
+          <!--Help-->
+          <p class="help-text">
+            Precisa de ajuda?
+            <a href="mailto:billing@finora.ao">Contacte a Finora.</a>
+          </p>
+        </div>
+
+        <footer class="form-footer">
+          Acesso seguro . Privacidade . Termos de utilização
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
