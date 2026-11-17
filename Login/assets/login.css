@@ -111,72 +111,99 @@ a:hover {
 /*Features card*/
 
 .features-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px;
+    background: linear-gradient(145deg, #ffffff 0%, #fbfcff 100%);
+    border: 1px solid #e8ebf2;
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(11, 45, 82, 0.08);
+    padding: 20px 22px;
     width: 100%;
 }
 
 .feature-heading {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding-bottom: 17px;
-    border-bottom: 1px solid var(--border);
-    font-size: 16px;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 15px;
+}
+
+.feature-heading strong {
+    font-size: 14px;
+    font-weight: 700;
 }
 
 .feature-tag {
     margin-left: auto;
-    padding: 6px 9px;
+    padding: 6px 10px;
     border-radius: 20px;
-    background: #f0f3ff;
+    background: #edf8f5;
     color: var(--primary-b);
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .feature {
     display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    padding-top: 19px;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -8px;
+    padding: 12px 8px;
+    border-bottom: 1px solid #f0f2f6;
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+}
+
+.feature:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
 }
 
 .feature-icon {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
     color: var(--primary-dark);
-    background: #f0f3ff;
-    border-radius: 6px;
+    background: linear-gradient(145deg, #eaf8f4, #eff2ff);
+    border: 1px solid rgba(73, 104, 213, 0.08);
+    border-radius: 11px;
     font-size: 14px;
 }
 
 .feature-heading .feature-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 21px;
+    height: 21px;
 }
 
 .feature-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
 }
 
 .feature strong {
     display: block;
     font-size: 12px;
-    margin-bottom: 5px;
+    font-weight: 700;
+    margin-bottom: 3px;
 }
 
 .feature p {
     color: var(--muted);
-    font-size: 11px;
-    line-height: 1.5;
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+.feature > div {
+    min-width: 0;
+}
+
+@media (hover: hover) {
+    .feature:hover {
+        background: #f8fafc;
+    }
 }
 
 .brand-footer, .form-footer {
@@ -462,6 +489,7 @@ a:hover {
 
     .features-card {
         padding: 16px;
+        border-radius: 15px;
     }
 
     .feature-tag {
