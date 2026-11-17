@@ -224,7 +224,12 @@ document.getElementById("mobileMenu").addEventListener("click", function (event)
 });
 
 document.querySelectorAll(".nav-link[href^='#']").forEach(function (link) {
-    link.addEventListener("click", function () {
+    link.addEventListener("click", function (event) {
+        if (link.hash === "#dashboard") {
+            event.preventDefault();
+            window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
         if (link.hash !== "#dashboard" && link.hash !== "#invoices") {
             showToast("Esta secção estará disponível em breve.");
         }
