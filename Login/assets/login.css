@@ -23,7 +23,7 @@
 body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     color: var(--text);
-background: var(--white);
+    background: var(--white);
 }
 
 a{
@@ -40,24 +40,25 @@ a:hover {
 
 .login-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-min-height: 100vh;
+    grid-template-columns: 0.8fr 1.2fr;
+    min-height: 100vh;
 }
 
 /*Left Brand Panel*/
 
 .brand-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     background: var(--panel);
-    padding: 25px;
-    align-items: stretch;  
+    padding: 32px clamp(14px, 2vw, 26px);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    align-items: stretch;
     gap: 10px;
-    font-size: 35px;
+    font-size: 30px;
     font-weight: 750;
 }
 .brand:hover {
@@ -65,40 +66,39 @@ min-height: 100vh;
 }
 
 .brand-icon {
-    width: 25px;
-    height: 25px;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
     background: var(--primary);
     color: white;
     border-radius: 7px;
-    font-size: 20px;
+    font-size: 18px;
 }
 
 .brand-content {
     width: 100%;
     max-width: 600px;
-    margin-left: 0;
-    margin-right: auto;
+    margin: auto 0;
 }
 
 .company-name {
     color: var(--primary-dark-b);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.4px;
     margin-bottom: 22px;
 }
 
 .brand-content h1 {
-    font-size: clamp();
-    line-height: 1;
+    font-size: clamp(1.75rem, 2.6vw, 2.6rem);
+    line-height: 1.12;
     margin-bottom: 20px;
 }
 
 .brand-description {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1.7;
     max-width: 470px;
     margin-bottom: 38px;
@@ -173,10 +173,11 @@ min-height: 100vh;
 /*Right Form Panel*/
 
 .form-panel {
-        display: flex;
+    position: relative;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 70px 45px;
+    padding: 70px 45px 90px;
 }
 
 .login-container {
@@ -187,14 +188,17 @@ min-height: 100vh;
 
 .form-eyebrow {
     color: var(--primary-b);
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 700;
-    margin-bottom: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
 }
 
 .login-container h2 {
-    font-size: 26px;
-    margin-bottom: 4px;
+    font-size: 30px;
+    line-height: 1.2;
+    margin-bottom: 8px;
 }
 
 .form-description {
@@ -207,29 +211,30 @@ min-height: 100vh;
 /*Form Fields*/
 
 .form-group {
-    margin-bottom: 21px;
+    margin-bottom: 20px;
 }
 
 .form-group label {
     display: block;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
-    margin-bottom: 9px;
+    margin-bottom: 8px;
 }
 
 .form-group input {
     width: 100%;
-    height: 40px;
+    height: 48px;
     border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 0 13px;
+    border-radius: 9px;
+    padding: 0 14px;
     outline: none;
     color: var(--text);
-    font-size: 13px;
+    font-size: 14px;
     background: var(--white);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-group inpute:focus {
+.form-group input:focus {
     border-color: var(--primary-b);
     box-shadow: 0 0 0 3px rgba(73, 104, 213, 0.10);
 }
@@ -239,7 +244,7 @@ min-height: 100vh;
 }
 
 .password-wrapper input {
-    padding: px;
+    padding-right: 76px;
 }
 
 .password-toggle {
@@ -250,7 +255,7 @@ min-height: 100vh;
     border: none;
     background: transparent;
     color: var(--primary-dark-dark);
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -261,8 +266,8 @@ min-height: 100vh;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin: 4px 0 25px;
-    font-size: 14px;
+    margin: 4px 0 22px;
+    font-size: 13px;
 }
 
 .remember-option {
@@ -284,19 +289,23 @@ min-height: 100vh;
 
 .login-button {
     width: 100%;
-    height: 40px;
+    height: 48px;
     border: none;
-    border-radius: 10px;
-    background: var(--primary-dark);
+    border-radius: 9px;
+    background: var(--primary-b);
     color: var(--white);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .login-button:hover {
     background: var(--primary-dark-b);
+}
+
+.login-button:active {
+    transform: translateY(1px);
 }
 
 .login-button:focus-visible, .password-toggle:focus-visible {
@@ -347,6 +356,8 @@ min-height: 100vh;
 
 .form-footer {
     position: absolute;
+    left: 20px;
+    right: 20px;
     bottom: 30px;
     text-align: center;
 }
@@ -361,16 +372,16 @@ min-height: 100vh;
 
     .brand-panel {
         min-height: auto;
-        padding: 30px;
+        padding: 28px 24px;
     }
 
     .brand-content {
-        margin: 45px auto 20px;
+        margin: 36px 0 20px;
     }
 
     .brand-content h1 {
-
-    font-size: 34px;}
+        font-size: 34px;
+    }
 
     .brand-footer {
         margin-top: 20px;
@@ -378,7 +389,7 @@ min-height: 100vh;
 
     .form-panel {
         min-height: 650px;
-        padding: 80px 25px;
+        padding: 70px 25px 85px;
     }
 
     .form-footer {
@@ -388,11 +399,11 @@ min-height: 100vh;
 
 @media (max-width: 480px) {
     .brand-panel {
-        padding: 25px 20px;
+        padding: 24px 16px;
     }
 
     .brand-content h1 {
-        font-size: 30px;
+        font-size: 28px;
     }
 
     .features-card {
@@ -404,10 +415,10 @@ min-height: 100vh;
     }
 
     .form-panel {
-        padding: 75px 20px;
+        padding: 60px 20px 85px;
     }
 
     .login-container h2 {
-        font-size: 23px;
+        font-size: 26px;
     }
 }
