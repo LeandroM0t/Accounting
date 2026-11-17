@@ -5,6 +5,12 @@ const tableCount = document.getElementById("tableCount");
 const pageToast = document.getElementById("pageToast");
 const invoiceDialog = document.getElementById("invoiceDialog");
 const invoiceForm = document.getElementById("invoiceForm");
+const invoiceItems = document.getElementById("invoiceItems");
+const invoiceClient = document.getElementById("invoiceClient");
+const invoiceCurrency = document.getElementById("invoiceCurrency");
+const invoiceIssueDate = document.getElementById("invoiceIssueDate");
+const invoiceDueDate = document.getElementById("invoiceDueDate");
+const invoiceDiscount = document.getElementById("invoiceDiscount");
 const companySwitcher = document.getElementById("companySwitcher");
 const companyMenu = document.getElementById("companyMenu");
 const dashboardShell = document.querySelector(".dashboard-shell");
@@ -76,6 +82,95 @@ function filterInvoices() {
     tableCount.textContent = `Mostrando ${visibleCount} de 148 facturas`;
 }
 
+function formatInvoiceAmount(amount) {
+    return amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function updateInvoiceTotals() {
+    const subtotal = [...invoiceItems.querySelectorAll(".invoice-item-row")].reduce(
+        function (sum, item) {
+            const quantity = Number(item.querySelector(".item-quantity").value) || 0;
+            const price = Number(item.querySelector(".item-price").value) || 0;
+            return sum + quantity * price;
+        },
+        0
+    );
+    const tax = subtotal * Number(document.getElementById("invoiceTax").value) / 100;
+    const discount = Number(invoiceDiscount.value) || 0;
+    const total = subtotal + tax - discount;
+    const currency = invoiceCurrency.value;
+    const format = (amount) => `${formatInvoiceAmount(amount)} ${currency}`;
+
+    document.getElementById("invoiceSubtotal").textContent = format(subtotal);
+    document.getElementById("invoiceTaxDiscount").textContent = format(tax - discount);
+    document.getElementById("invoiceTotal").textContent = format(total);
+    invoiceDiscount.setCustomValidity(
+        discount > subtotal + tax ? "O desconto não pode exceder o subtotal e o imposto." : ""
+    );
+    document.querySelectorAll(".currency-label").forEach(function (label) {
+        label.textContent = currency;
+    });
+}
+
+function updateInvoiceNumber() {
+    const numbers = [...invoiceRows.querySelectorAll("td:nth-child(2) strong")]
+        .map((cell) => Number(cell.textContent.match(/(\d+)$/)?.[1]))
+        .filter(Number.isFinite);
+    const nextNumber = Math.max(1048, ...numbers) + 1;
+    document.getElementById("invoiceNumber").value =
+        `INV-${new Date().getFullYear()}-${nextNumber}`;
+}
+
+function populateInvoiceClients() {
+    const clients = new Map();
+    invoiceRows.querySelectorAll(".client-cell").forEach(function (client) {
+        const details = client.querySelector("span");
+        const name = details.childNodes[0].textContent.trim();
+        const email = details.querySelector("small").textContent.trim();
+        if (email) clients.set(email, name);
+    });
+
+    invoiceClient.replaceChildren(new Option("Seleccione um cliente", ""));
+    clients.forEach(function (name, email) {
+        const option = new Option(`${name} (${email})`, email);
+        option.dataset.clientName = name;
+        invoiceClient.add(option);
+    });
+}
+
+function prepareInvoiceForm() {
+    invoiceForm.reset();
+    invoiceItems.querySelectorAll(".invoice-item-row").forEach(function (row, index) {
+        if (index > 0) row.remove();
+    });
+    updateInvoiceItemButtons();
+    populateInvoiceClients();
+    updateInvoiceNumber();
+    invoiceDueDate.setCustomValidity("");
+
+    const today = new Date();
+    const dueDate = new Date(today);
+    dueDate.setDate(dueDate.getDate() + 30);
+    const toDateInput = (date) => {
+        const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return localDate.toISOString().slice(0, 10);
+    };
+    invoiceIssueDate.value = toDateInput(today);
+    invoiceDueDate.value = toDateInput(dueDate);
+    invoiceDueDate.min = invoiceIssueDate.value;
+    updateInvoiceTotals();
+}
+
+function updateInvoiceItemButtons() {
+    const rows = [...invoiceItems.querySelectorAll(".invoice-item-row")];
+    rows.forEach(function (row) {
+        row.querySelector(".remove-invoice-item").disabled = rows.length === 1;
+    });
+}
+
 document.querySelectorAll(".tab-button").forEach(function (button) {
     button.addEventListener("click", function () {
         activeStatus = button.dataset.status;
@@ -133,18 +228,73 @@ document.getElementById("exportButton").addEventListener("click", function () {
 });
 
 document.getElementById("createInvoiceButton").addEventListener("click", function () {
+    prepareInvoiceForm();
     invoiceDialog.showModal();
+});
+
+document.getElementById("closeInvoiceDialog").addEventListener("click", function () {
+    invoiceDialog.close();
+});
+
+document.getElementById("cancelInvoice").addEventListener("click", function () {
+    invoiceDialog.close();
+});
+
+document.getElementById("addInvoiceItem").addEventListener("click", function () {
+    const row = invoiceItems.querySelector(".invoice-item-row").cloneNode(true);
+    row.querySelector(".item-name").value = "Identidade de marca";
+    row.querySelector(".item-quantity").value = "1";
+    row.querySelector(".item-price").value = "0";
+    invoiceItems.append(row);
+    updateInvoiceItemButtons();
+    updateInvoiceTotals();
+    row.querySelector(".item-name").focus();
+});
+
+invoiceItems.addEventListener("click", function (event) {
+    const removeButton = event.target.closest(".remove-invoice-item");
+    if (!removeButton || invoiceItems.querySelectorAll(".invoice-item-row").length === 1) {
+        return;
+    }
+
+    removeButton.closest(".invoice-item-row").remove();
+    updateInvoiceItemButtons();
+    updateInvoiceTotals();
+});
+
+invoiceItems.addEventListener("input", updateInvoiceTotals);
+document.getElementById("invoiceTax").addEventListener("change", updateInvoiceTotals);
+invoiceCurrency.addEventListener("change", updateInvoiceTotals);
+invoiceDiscount.addEventListener("input", updateInvoiceTotals);
+invoiceIssueDate.addEventListener("change", function () {
+    invoiceDueDate.min = invoiceIssueDate.value;
+    invoiceDueDate.setCustomValidity(
+        invoiceDueDate.value < invoiceIssueDate.value
+            ? "A data de vencimento deve ser igual ou posterior à data de emissão."
+            : ""
+    );
+});
+invoiceDueDate.addEventListener("change", function () {
+    invoiceDueDate.setCustomValidity(
+        invoiceDueDate.value < invoiceIssueDate.value
+            ? "A data de vencimento deve ser igual ou posterior à data de emissão."
+            : ""
+    );
 });
 
 invoiceForm.addEventListener("submit", function (event) {
     if (event.submitter?.id !== "saveInvoice") return;
     event.preventDefault();
+    if (!invoiceForm.reportValidity()) return;
 
-    const formData = new FormData(invoiceForm);
-    const clientName = String(formData.get("client")).trim();
-    const email = String(formData.get("email")).trim();
-    const amount = Number(formData.get("amount"));
-    const invoiceNumber = `INV-2026-${1049 + invoiceRows.querySelectorAll("tr").length - 6}`;
+    const selectedClient = invoiceClient.selectedOptions[0];
+    const clientName = selectedClient.dataset.clientName;
+    const email = selectedClient.value;
+    const amount = Number(
+        document.getElementById("invoiceTotal").textContent.replace(/[^\d.-]/g, "")
+    );
+    const invoiceNumber = document.getElementById("invoiceNumber").value;
+    const currency = invoiceCurrency.value;
     const initials = clientName
         .split(/\s+/)
         .slice(0, 2)
@@ -180,10 +330,7 @@ invoiceForm.addEventListener("submit", function (event) {
 
     const amountCell = document.createElement("td");
     amountCell.className = "amount-cell";
-    amountCell.textContent = `${amount.toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    })}Kz`;
+    amountCell.textContent = `${formatInvoiceAmount(amount)}${currency}`;
 
     const statusCell = document.createElement("td");
     const status = document.createElement("span");
@@ -192,7 +339,11 @@ invoiceForm.addEventListener("submit", function (event) {
     statusCell.append(status);
 
     const dueDateCell = document.createElement("td");
-    dueDateCell.textContent = "—";
+    dueDateCell.textContent = new Intl.DateTimeFormat("pt-AO", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    }).format(new Date(`${invoiceDueDate.value}T00:00:00`));
 
     const actionCell = document.createElement("td");
     const action = document.createElement("a");
@@ -219,10 +370,12 @@ invoiceForm.addEventListener("submit", function (event) {
         menuCell
     );
     invoiceRows.prepend(row);
-    invoiceForm.reset();
     invoiceDialog.close();
     filterInvoices();
-    showToast(`Factura ${invoiceNumber} adicionada à lista.`);
+    const emailNotice = invoiceForm.querySelector('[name="sendEmail"]').checked
+        ? " O envio por e-mail ainda não está configurado."
+        : "";
+    showToast(`Factura ${invoiceNumber} adicionada à lista.${emailNotice}`);
 });
 
 document.getElementById("filterButton").addEventListener("click", function () {

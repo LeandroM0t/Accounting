@@ -135,15 +135,6 @@
             </svg>
             Subscrições <small class="nav-caption">Em breve</small>
           </a>
-          <a class="nav-link" href="#licences">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 2.75h8.5L19 7.3v13.95H6z" />
-              <path d="M14 3v5h5M9 11h7M9 14h3" />
-              <circle cx="15.5" cy="17" r="2.5" />
-              <path d="m14.4 19.2-.5 2 1.6-.9 1.6.9-.5-2" />
-            </svg>
-            Licensas
-          </a>
           <a class="nav-link" href="#payments">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -219,16 +210,16 @@
             />
           </label>
           <button
-            class="icon-button notification-button"
+            class="icon-button notification-button has-notification"
             type="button"
-            aria-label="Notificações"
+            aria-label="Notificações novas"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
               />
             </svg>
-            <span class="notification-dot"></span>
+            <span class="notification-dot" aria-hidden="true"></span>
           </button>
           <span class="topbar-divider"></span>
           <button
@@ -752,49 +743,113 @@
       </div>
     </div>
 
-    <dialog class="invoice-dialog" id="invoiceDialog">
+    <dialog class="invoice-dialog" id="invoiceDialog" aria-labelledby="invoiceDialogTitle">
       <form method="dialog" id="invoiceForm">
         <div class="dialog-heading">
           <div>
-            <h2>Nova factura</h2>
-            <p>Adicione uma factura à lista recente.</p>
+            <h2 id="invoiceDialogTitle">Criar factura</h2>
+            <p>Adicione os serviços, reveja os valores e crie uma nova factura.</p>
+            <span class="invoice-company-label">ADMINISTRAÇÃO · ST. ANDREWS</span>
           </div>
-          <button class="dialog-close" value="cancel" aria-label="Fechar">
-            ×
-          </button>
+          <button class="dialog-close" id="closeInvoiceDialog" type="button" aria-label="Fechar">×</button>
         </div>
-        <label
-          >Nome do cliente<input
-            name="client"
-            required
-            placeholder="Ex.: Acme Corporation"
-        /></label>
-        <label
-          >Email do cliente<input
-            name="email"
-            type="email"
-            required
-            placeholder="cliente@empresa.com"
-        /></label>
-        <label
-          >Quantia (Kz)<input
-            name="amount"
-            type="number"
-            min="1"
-            step="0.01"
-            required
-            placeholder="0.00"
-        /></label>
-        <div class="dialog-actions">
-          <button class="button button-secondary" value="cancel">
-            Cancelar</button
-          ><button
-            class="button button-primary"
-            id="saveInvoice"
-            value="default"
-          >
-            Criar factura
+
+        <div class="invoice-form-grid">
+          <label class="invoice-field invoice-field-full">
+            <span class="invoice-field-label">Cliente <span aria-hidden="true">*</span></span>
+            <select name="client" id="invoiceClient" required>
+              <option value="">Seleccione um cliente</option>
+            </select>
+          </label>
+
+          <label class="invoice-field">
+            <span class="invoice-field-label">Número da factura</span>
+            <input name="invoiceNumber" id="invoiceNumber" readonly />
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Moeda</span>
+            <select name="currency" id="invoiceCurrency">
+              <option value="Kz">Kz — Kwanza</option>
+              <option value="USD">USD — Dólar</option>
+              <option value="EUR">EUR — Euro</option>
+            </select>
+          </label>
+
+          <label class="invoice-field">
+            <span class="invoice-field-label">Data de emissão <span aria-hidden="true">*</span></span>
+            <input name="issueDate" id="invoiceIssueDate" type="date" required />
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Data de vencimento <span aria-hidden="true">*</span></span>
+            <input name="dueDate" id="invoiceDueDate" type="date" required />
+          </label>
+        </div>
+
+        <section class="invoice-items-section" aria-labelledby="invoiceItemsTitle">
+          <h3 id="invoiceItemsTitle">Produtos e serviços</h3>
+          <div class="invoice-item-head" aria-hidden="true">
+            <span>Produto / serviço</span><span>Qtd.</span><span>Preço · <span class="currency-label">Kz</span></span><span></span>
+          </div>
+          <div id="invoiceItems" class="invoice-items">
+            <div class="invoice-item-row">
+              <label class="visually-hidden">Produto ou serviço
+                <select name="itemName" class="item-name" required>
+                  <option value="Identidade de marca">Identidade de marca</option>
+                  <option value="Serviços de faturação">Serviços de faturação</option>
+                  <option value="Consultoria contabilística">Consultoria contabilística</option>
+                  <option value="Outro serviço">Outro serviço</option>
+                </select>
+              </label>
+              <label class="visually-hidden">Quantidade
+                <input name="quantity" class="item-quantity" type="number" min="1" step="1" value="1" required />
+              </label>
+              <label class="visually-hidden">Preço unitário
+                <input name="price" class="item-price" type="number" min="0" step="0.01" value="12500" required />
+              </label>
+              <button class="remove-invoice-item" type="button" aria-label="Remover linha" disabled>×</button>
+            </div>
+          </div>
+          <button class="add-invoice-item" id="addInvoiceItem" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Adicionar linha
           </button>
+        </section>
+
+        <div class="invoice-form-grid invoice-adjustments">
+          <label class="invoice-field">
+            <span class="invoice-field-label">Imposto</span>
+            <select name="taxRate" id="invoiceTax">
+              <option value="0">Sem imposto · 0%</option>
+              <option value="7">Imposto · 7%</option>
+              <option value="14">Imposto · 14%</option>
+            </select>
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Desconto · <span class="currency-label">Kz</span></span>
+            <input name="discount" id="invoiceDiscount" type="number" min="0" step="0.01" value="0" />
+          </label>
+        </div>
+
+        <dl class="invoice-totals">
+          <div><dt>Subtotal</dt><dd id="invoiceSubtotal">0.00 Kz</dd></div>
+          <div><dt>Imposto / desconto</dt><dd id="invoiceTaxDiscount">0.00 Kz</dd></div>
+          <div class="invoice-grand-total"><dt>Total da factura</dt><dd id="invoiceTotal">0.00 Kz</dd></div>
+        </dl>
+
+        <label class="invoice-field invoice-note-field">
+          <span class="invoice-field-label">Nota para o cliente</span>
+          <input name="note" placeholder="Adicione uma nota opcional" />
+        </label>
+
+        <label class="invoice-email-option">
+          <input name="sendEmail" type="checkbox" checked />
+          <span><strong>Enviar a factura por e-mail após a criação</strong><small>O envio por e-mail depende da configuração do serviço de faturação.</small></span>
+        </label>
+
+        <div class="dialog-actions">
+          <span class="dialog-currency-note">Valores em <span class="currency-label">Kz</span></span>
+          <button class="button button-secondary" id="cancelInvoice" type="button">Cancelar</button>
+          <button class="button button-primary" id="saveInvoice" value="default">Criar factura</button>
         </div>
       </form>
     </dialog>
