@@ -89,18 +89,20 @@ a:hover {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.4px;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
+    margin-top: px;
 }
 
 .brand-content h1 {
-    font-size: clamp(1.75rem, 2.6vw, 2.6rem);
+    font-size: clamp(1.75rem, 2vw, 2rem);
     line-height: 1.12;
     margin-bottom: 20px;
+    
 }
 
 .brand-description {
     color: var(--muted);
-    font-size: 14px;
+    font-size: 10px;
     line-height: 1.7;
     max-width: 470px;
     margin-bottom: 38px;
