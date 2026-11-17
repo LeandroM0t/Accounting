@@ -1542,6 +1542,88 @@ td a {
   font-size: 9px;
 }
 
+.invoices-content .period-toolbar {
+  margin-top: 20px;
+}
+
+.invoices-page-table {
+  margin-top: 14px;
+}
+
+.invoices-page-table .invoice-toolbar {
+  min-height: 42px;
+}
+
+.invoices-page-table .table-scroll {
+  max-height: 420px;
+}
+
+.invoices-page-table td,
+.invoices-page-table th {
+  height: 39px;
+}
+
+.invoices-page-table th {
+  height: 31px;
+}
+
+.invoice-reminder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #d6defd;
+  border-radius: 9px;
+  background: #f0f3ff;
+}
+
+.reminder-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border-radius: 7px;
+  background: #e2e8ff;
+  color: var(--blue);
+}
+
+.reminder-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.reminder-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.reminder-copy strong {
+  font-size: 9px;
+}
+
+.reminder-copy small {
+  color: #69758b;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.invoice-reminder .button {
+  min-height: 29px;
+  margin-left: auto;
+  font-size: 8px;
+}
+
+.invoices-page .table-footer > div > span {
+  color: var(--muted);
+}
+
 @media (min-width: 1600px) {
   .page-content {
     padding-right: 42px;
@@ -1683,6 +1765,60 @@ td a {
 }
 
 @media (max-width: 620px) {
+  .invoices-page .page-heading {
+    align-items: flex-start;
+  }
+
+  .invoices-page .heading-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .invoices-page .heading-actions .button {
+    min-height: 30px;
+  }
+
+  .invoices-page .period-toolbar {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .invoices-page .period-controls > span {
+    display: none;
+  }
+
+  .invoices-page-table .invoice-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 5px 10px 8px;
+  }
+
+  .invoices-page-table .invoice-tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .invoices-page-table .invoice-tools {
+    width: 100%;
+  }
+
+  .invoices-page-table .table-search {
+    flex: 1;
+  }
+
+  .invoice-reminder {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .reminder-copy {
+    flex: 1 1 calc(100% - 40px);
+  }
+
+  .invoice-reminder .button {
+    margin-left: 38px;
+  }
+
   .invoice-dialog {
     width: calc(100vw - 20px);
     max-height: 92vh;

@@ -232,6 +232,14 @@ document.getElementById("createInvoiceButton").addEventListener("click", functio
     invoiceDialog.showModal();
 });
 
+const dashboardUrl = new URL(window.location.href);
+if (dashboardUrl.searchParams.get("openInvoice") === "1") {
+    prepareInvoiceForm();
+    invoiceDialog.showModal();
+    dashboardUrl.searchParams.delete("openInvoice");
+    window.history.replaceState(null, "", dashboardUrl);
+}
+
 document.getElementById("closeInvoiceDialog").addEventListener("click", function () {
     invoiceDialog.close();
 });
@@ -404,13 +412,11 @@ document.querySelectorAll(".nav-link[href^='#']").forEach(function (link) {
     });
 });
 
-document.querySelectorAll(".collection-action, .invoices-heading > a, tbody a").forEach(
-    function (link) {
-        link.addEventListener("click", function (event) {
-            if (link.getAttribute("href") !== "#invoices") {
-                event.preventDefault();
-                showToast("Os detalhes da factura serão ligados ao sistema de faturação.");
-            }
-        });
-    }
-);
+document.querySelectorAll(".collection-action, tbody a").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+        if (link.getAttribute("href") !== "#invoices") {
+            event.preventDefault();
+            showToast("Os detalhes da factura serão ligados ao sistema de faturação.");
+        }
+    });
+});

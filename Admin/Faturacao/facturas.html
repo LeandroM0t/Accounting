@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gira, pesquise e acompanhe as facturas da sua empresa na Finora." />
+    <title>Facturas | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <script src="assets/js/facturas.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell invoices-page">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <a class="brand" href="../../Index.html" aria-label="Finora - início">
+            <img class="brand-symbol" src="../../Login/assets/finora-logo.png" alt="" />
+            <img class="brand-wordmark" src="../../Login/assets/finora-wordmark.png" alt="Finora" />
+          </a>
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Recolher painel" aria-controls="sidebar" aria-expanded="true" title="Recolher painel">
+            <img src="assets/interface.png" alt="" />
+          </button>
+        </div>
+
+        <div class="company-menu">
+          <button class="company-switcher" id="companySwitcher" type="button" aria-label="Empresa atual: St. Andrews" aria-haspopup="menu" aria-expanded="false" aria-controls="companyMenu">
+            <span class="company-monogram">STA</span>
+            <span class="company-info"><strong>St. Andrews</strong><small>Empresa de Faturação</small></span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          </button>
+          <div class="company-dropdown" id="companyMenu" role="menu" hidden>
+            <p class="company-dropdown-label">Empresa seleccionada</p>
+            <button class="company-option is-selected" type="button" role="menuitemradio" aria-checked="true">
+              <span class="company-monogram">STA</span>
+              <span class="company-info"><strong>St. Andrews</strong><small>Empresa de Faturação</small></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+            </button>
+            <div class="company-dropdown-divider"></div>
+            <button class="company-manage" id="manageCompanies" type="button" role="menuitem">Gerir empresas</button>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Navegação principal">
+          <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>Dashboard</a>
+          <a class="nav-link is-active" href="facturas.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></svg>Facturas <small>24</small></a>
+          <a class="nav-link" href="#clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>Clientes</a>
+          <a class="nav-link" href="#products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10" /></svg>Produtos</a>
+          <a class="nav-link" href="#subscriptions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /><path d="M17 8a6 6 0 0 1 2 4M7 16a6 6 0 0 1-2-4" /></svg>Subscrições <small class="nav-caption">Em breve</small></a>
+          <a class="nav-link" href="#licences"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h5" /><circle cx="16" cy="17" r="3" /><path d="m14.7 19.7-.7 2 2-1 2 1-.7-2" /></svg>Licenças</a>
+          <a class="nav-link" href="#payments"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></svg>Pagamentos</a>
+          <a class="nav-link" href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" /></svg>Relatórios</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a class="nav-link" href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" /></svg>Opções ou serviços</a>
+          <a class="nav-link" href="mailto:billing@finora.ao"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.2-1.8 2.7M12 17h.01" /></svg>Ajuda e suporte</a>
+          <div class="user-profile">
+            <span class="avatar">CP</span><span><strong>Carlos Pacavira</strong><small>Administrador</small></span>
+            <button type="button" aria-label="Opções do perfil">···</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="dashboard-main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><a href="dashboard.html">Faturação</a><span class="crumb-separator">›</span><strong>Facturas</strong></div>
+          <label class="global-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+            <input id="globalSearch" type="search" placeholder="Faça aqui a sua pesquisa" aria-label="Pesquisar facturas" />
+          </label>
+          <button class="icon-button notification-button has-notification" type="button" aria-label="Notificações novas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            <span class="notification-dot" aria-hidden="true"></span>
+          </button>
+          <span class="topbar-divider"></span>
+          <button class="avatar top-avatar" type="button" aria-label="Perfil de Carlos Pacavira">CP</button>
+        </header>
+
+        <main class="page-content invoices-content">
+          <section class="page-heading">
+            <div><h1>Facturas</h1><p>Crie, acompanhe e gerencie todas as suas facturas num só lugar.</p></div>
+            <div class="heading-actions">
+              <button class="button button-secondary" id="exportInvoices" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3" /></svg>Exportar</button>
+              <button class="button button-primary" id="createInvoiceButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Criar factura</button>
+            </div>
+          </section>
+
+          <div class="period-toolbar">
+            <p><strong>Este mês</strong><span>Out 1 – Out 31, 2026</span></p>
+            <div class="period-controls"><span>Todos os valores em Kwanza</span><button class="button button-secondary date-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>Este mês</button></div>
+          </div>
+
+          <section class="metric-grid" aria-label="Resumo das facturas">
+            <article class="metric-card"><div class="metric-label">Total faturado<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5" /></svg></div><strong class="metric-value">128,450.00Kz</strong><p class="metric-change"><span>+12.8%</span> vs. mês passado</p></article>
+            <article class="metric-card"><div class="metric-label">Coletado<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m8 12 2.5 2.5L16 9" /></svg></div><strong class="metric-value">96,320.00Kz</strong><p class="metric-note">118 facturas pagas</p></article>
+            <article class="metric-card"><div class="metric-label">Atrasado<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 1.5" /></svg></div><strong class="metric-value">32,130.00Kz</strong><p class="metric-note">24 facturas aguardando pagamento</p></article>
+            <article class="metric-card"><div class="metric-label">Vencido<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4m0 4h.01" /></svg></div><strong class="metric-value">8,240.00Kz</strong><p class="metric-note">6 facturas vencidas</p></article>
+          </section>
+
+          <section class="panel invoices-panel invoices-page-table" id="invoices">
+            <div class="invoices-heading"><div><h2>Todas as Facturas <span class="count-badge">148</span></h2></div></div>
+            <div class="invoice-toolbar">
+              <div class="invoice-tabs" role="tablist" aria-label="Filtrar facturas">
+                <button class="tab-button is-active" type="button" data-status="all" role="tab" aria-selected="true">Todas as Facturas</button>
+                <button class="tab-button" type="button" data-status="Pago" role="tab" aria-selected="false">Pago</button>
+                <button class="tab-button" type="button" data-status="Pendente" role="tab" aria-selected="false">Pendente</button>
+                <button class="tab-button" type="button" data-status="Vencido" role="tab" aria-selected="false">Vencido</button>
+                <button class="tab-button" type="button" data-status="Rascunho" role="tab" aria-selected="false">Rascunho</button>
+              </div>
+              <div class="invoice-tools">
+                <label class="table-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input id="invoiceSearch" type="search" placeholder="Pesquise as facturas" aria-label="Pesquisar na tabela de facturas" /></label>
+                <button class="button button-secondary filter-button" id="filterButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" /></svg>Filtros</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th><input type="checkbox" id="selectAllInvoices" aria-label="Seleccionar todas as facturas" /></th><th>Número da factura</th><th>Cliente</th><th class="amount-cell">Quantia</th><th>Estado</th><th>Data de vencimento</th><th>Acção</th><th></th></tr></thead>
+                <tbody id="invoiceRows">
+                  <tr data-status="Pendente"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1048" /></td><td><strong>INV-2026-1048</strong></td><td><span class="client-cell"><i>LL</i><span>Linen Labs<small>billing@linenlabs.co</small></span></span></td><td class="amount-cell">4,800.00Kz</td><td><span class="status-pill status-pending">• Pendente</span></td><td>Out 31, 2026</td><td><a href="#invoice-1048">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1048">···</button></td></tr>
+                  <tr data-status="Pago"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1047" /></td><td><strong>INV-2026-1047</strong></td><td><span class="client-cell"><i>AC</i><span>Acme Corporation<small>finance@acme.com</small></span></span></td><td class="amount-cell">12,500.00Kz</td><td><span class="status-pill status-paid">• Pago</span></td><td>Out 28, 2026</td><td><a href="#invoice-1047">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1047">···</button></td></tr>
+                  <tr data-status="Vencido"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1046" /></td><td><strong>INV-2026-1046</strong></td><td><span class="client-cell"><i>OD</i><span>Orbit Digital<small>accounts@orbit.digital</small></span></span></td><td class="amount-cell">3,240.00Kz</td><td><span class="status-pill status-overdue">• Vencido</span></td><td>Out 18, 2026</td><td><a href="#invoice-1046">Lembrar</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1046">···</button></td></tr>
+                  <tr data-status="Pago"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1045" /></td><td><strong>INV-2026-1045</strong></td><td><span class="client-cell"><i>US</i><span>Untitled Studio<small>hello@untitled.studio</small></span></span></td><td class="amount-cell">6,750.00Kz</td><td><span class="status-pill status-paid">• Pago</span></td><td>Out 25, 2026</td><td><a href="#invoice-1045">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1045">···</button></td></tr>
+                  <tr data-status="Rascunho"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1044" /></td><td><strong>INV-2026-1044</strong></td><td><span class="client-cell"><i>LI</i><span>Layers Inc.<small>billing@layers.io</small></span></span></td><td class="amount-cell">2,400.00Kz</td><td><span class="status-pill status-draft">• Rascunho</span></td><td>—</td><td><a href="#invoice-1044">Editar</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1044">···</button></td></tr>
+                  <tr data-status="Pendente"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1043" /></td><td><strong>INV-2026-1043</strong></td><td><span class="client-cell"><i>CD</i><span>Capsule Design<small>finance@capsule.design</small></span></span></td><td class="amount-cell">5,800.00Kz</td><td><span class="status-pill status-pending">• Pendente</span></td><td>Nov 02, 2026</td><td><a href="#invoice-1043">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1043">···</button></td></tr>
+                  <tr data-status="Pago"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1042" /></td><td><strong>INV-2026-1042</strong></td><td><span class="client-cell"><i>HC</i><span>Haven Creative<small>billing@haven.co</small></span></span></td><td class="amount-cell">3,800.00Kz</td><td><span class="status-pill status-paid">• Pago</span></td><td>Out 24, 2026</td><td><a href="#invoice-1042">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1042">···</button></td></tr>
+                  <tr data-status="Vencido"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1041" /></td><td><strong>INV-2026-1041</strong></td><td><span class="client-cell"><i>AW</i><span>Atlas Works<small>invoice@atlas.works</small></span></span></td><td class="amount-cell">1,800.00Kz</td><td><span class="status-pill status-overdue">• Vencido</span></td><td>Out 16, 2026</td><td><a href="#invoice-1041">Lembrar</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1041">···</button></td></tr>
+                  <tr data-status="Pendente"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1040" /></td><td><strong>INV-2026-1040</strong></td><td><span class="client-cell"><i>FF</i><span>Form &amp; Field<small>accounts@formandfield.co</small></span></span></td><td class="amount-cell">4,200.00Kz</td><td><span class="status-pill status-pending">• Pendente</span></td><td>Out 30, 2026</td><td><a href="#invoice-1040">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1040">···</button></td></tr>
+                  <tr data-status="Pago"><td><input type="checkbox" aria-label="Seleccionar INV-2026-1039" /></td><td><strong>INV-2026-1039</strong></td><td><span class="client-cell"><i>EA</i><span>Ember Agency<small>hello@ember.agency</small></span></span></td><td class="amount-cell">8,400.00Kz</td><td><span class="status-pill status-paid">• Pago</span></td><td>Out 22, 2026</td><td><a href="#invoice-1039">Visualizar factura</a></td><td><button class="row-menu" type="button" aria-label="Mais opções para INV-2026-1039">···</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span id="tableCount">Mostrando 10 de 148 facturas</span>
+              <div><button id="previousPage" type="button" disabled>Anterior</button><span>Pagina 1 of 15</span><button id="nextPage" type="button">Próximo</button></div>
+            </div>
+          </section>
+
+          <aside class="invoice-reminder">
+            <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg></span>
+            <span class="reminder-copy"><strong>Mantenha seu fluxo de caixa em movimento</strong><small>6 facturas em atraso totalizam 8,240.00 Kz. Envie uma notificação para ajudar os clientes a manter os pagamentos em ordem.</small></span>
+            <button class="button button-secondary" id="sendReminders" type="button">Enviar as Notificações</button>
+          </aside>
+          <p class="page-toast" id="pageToast" role="status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="invoice-dialog" id="invoiceDialog" aria-labelledby="invoiceDialogTitle">
+      <form method="dialog" id="invoiceForm">
+        <div class="dialog-heading">
+          <div>
+            <h2 id="invoiceDialogTitle">Criar factura</h2>
+            <p>Adicione os serviços, reveja os valores e crie uma nova factura.</p>
+            <span class="invoice-company-label">ADMINISTRAÇÃO · ST. ANDREWS</span>
+          </div>
+          <button class="dialog-close" id="closeInvoiceDialog" type="button" aria-label="Fechar">×</button>
+        </div>
+
+        <div class="invoice-form-grid">
+          <label class="invoice-field invoice-field-full">
+            <span class="invoice-field-label">Cliente <span aria-hidden="true">*</span></span>
+            <select name="client" id="invoiceClient" required><option value="">Seleccione um cliente</option></select>
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Número da factura</span>
+            <input name="invoiceNumber" id="invoiceNumber" readonly />
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Moeda</span>
+            <select name="currency" id="invoiceCurrency">
+              <option value="Kz">Kz — Kwanza</option>
+              <option value="USD">USD — Dólar</option>
+              <option value="EUR">EUR — Euro</option>
+            </select>
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Data de emissão <span aria-hidden="true">*</span></span>
+            <input name="issueDate" id="invoiceIssueDate" type="date" required />
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Data de vencimento <span aria-hidden="true">*</span></span>
+            <input name="dueDate" id="invoiceDueDate" type="date" required />
+          </label>
+        </div>
+
+        <section class="invoice-items-section" aria-labelledby="invoiceItemsTitle">
+          <h3 id="invoiceItemsTitle">Produtos e serviços</h3>
+          <div class="invoice-item-head" aria-hidden="true">
+            <span>Produto / serviço</span><span>Qtd.</span><span>Preço · <span class="currency-label">Kz</span></span><span></span>
+          </div>
+          <div id="invoiceItems" class="invoice-items">
+            <div class="invoice-item-row">
+              <label class="visually-hidden">Produto ou serviço
+                <select name="itemName" class="item-name" required>
+                  <option value="Identidade de marca">Identidade de marca</option>
+                  <option value="Serviços de faturação">Serviços de faturação</option>
+                  <option value="Consultoria contabilística">Consultoria contabilística</option>
+                  <option value="Outro serviço">Outro serviço</option>
+                </select>
+              </label>
+              <label class="visually-hidden">Quantidade
+                <input name="quantity" class="item-quantity" type="number" min="1" step="1" value="1" required />
+              </label>
+              <label class="visually-hidden">Preço unitário
+                <input name="price" class="item-price" type="number" min="0" step="0.01" value="12500" required />
+              </label>
+              <button class="remove-invoice-item" type="button" aria-label="Remover linha" disabled>×</button>
+            </div>
+          </div>
+          <button class="add-invoice-item" id="addInvoiceItem" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Adicionar linha
+          </button>
+        </section>
+
+        <div class="invoice-form-grid invoice-adjustments">
+          <label class="invoice-field">
+            <span class="invoice-field-label">Imposto</span>
+            <select name="taxRate" id="invoiceTax">
+              <option value="0">Sem imposto · 0%</option>
+              <option value="7">Imposto · 7%</option>
+              <option value="14">Imposto · 14%</option>
+            </select>
+          </label>
+          <label class="invoice-field">
+            <span class="invoice-field-label">Desconto · <span class="currency-label">Kz</span></span>
+            <input name="discount" id="invoiceDiscount" type="number" min="0" step="0.01" value="0" />
+          </label>
+        </div>
+
+        <dl class="invoice-totals">
+          <div><dt>Subtotal</dt><dd id="invoiceSubtotal">0.00 Kz</dd></div>
+          <div><dt>Imposto / desconto</dt><dd id="invoiceTaxDiscount">0.00 Kz</dd></div>
+          <div class="invoice-grand-total"><dt>Total da factura</dt><dd id="invoiceTotal">0.00 Kz</dd></div>
+        </dl>
+
+        <label class="invoice-field invoice-note-field">
+          <span class="invoice-field-label">Nota para o cliente</span>
+          <input name="note" placeholder="Adicione uma nota opcional" />
+        </label>
+        <label class="invoice-email-option">
+          <input name="sendEmail" type="checkbox" checked />
+          <span><strong>Enviar a factura por e-mail após a criação</strong><small>O envio por e-mail depende da configuração do serviço de faturação.</small></span>
+        </label>
+        <div class="dialog-actions">
+          <span class="dialog-currency-note">Valores em <span class="currency-label">Kz</span></span>
+          <button class="button button-secondary" id="cancelInvoice" type="button">Cancelar</button>
+          <button class="button button-primary" id="saveInvoice" value="default">Criar factura</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
