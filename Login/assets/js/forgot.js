@@ -17,7 +17,5 @@ recoveryEmail.addEventListener("input", function () {
 
 recoveryForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    recoveryMessage.classList.add("is-info");
-    recoveryMessage.textContent =
-        "O envio do link de recuperação ainda não está configurado no servidor.";
+    window.location.href = "recover.html";
 });

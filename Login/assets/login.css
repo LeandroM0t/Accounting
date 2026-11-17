@@ -234,6 +234,226 @@ a:hover {
     margin: 0 auto;
 }
 
+.new-password-container {
+    max-width: 460px;
+}
+
+.new-password-container .form-eyebrow {
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+.new-password-container h2 {
+    font-size: 24px;
+}
+
+.new-password-container .form-description {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.new-password-container .form-group {
+    margin-bottom: 14px;
+}
+
+.password-rules {
+    margin: 4px 0 14px;
+    padding: 14px;
+    border-radius: 9px;
+    background: #f5f7fa;
+    color: var(--text);
+    font-size: 11px;
+}
+
+.password-rules > strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+.password-rules ul {
+    display: grid;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+}
+
+.password-rules li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+}
+
+.password-rules li span {
+    display: grid;
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    place-items: center;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+    font-size: 9px;
+}
+
+.password-rules li.is-valid {
+    color: #008f70;
+}
+
+.password-rules li.is-valid span {
+    border-color: #008f70;
+    background: #e6f7f1;
+}
+
+.new-password-container .login-button {
+    width: 80%;
+}
+
+.new-password-notice {
+    margin-top: 16px;
+    padding: 13px;
+}
+
+.new-password-notice .notice-icon {
+    flex: 0 0 17px;
+    color: var(--primary-b);
+}
+
+.new-password-notice p {
+    font-size: 11px;
+}
+
+.new-password-back {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-top: 16px;
+    color: var(--primary-b);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.new-password-back:hover {
+    text-decoration: underline;
+}
+
+.new-password-container .help-text {
+    margin-top: 16px;
+    font-size: 12px;
+}
+
+.recover-container .recovery-status-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 12px;
+    background: #edf2ff;
+    color: var(--primary-b);
+}
+
+.recovery-status-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.recover-container .form-eyebrow {
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+.login-container.recover-container h2 {
+    font-size: 24px;
+}
+
+.recover-container .form-description {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.recover-notice {
+    margin-top: 0;
+    padding: 14px;
+}
+
+.recover-notice .notice-icon {
+    flex-shrink: 0;
+    color: var(--primary-b);
+}
+
+.recover-notice p {
+    font-size: 12px;
+}
+
+.recover-notice strong {
+    display: inline-block;
+    margin-bottom: 3px;
+    color: var(--text);
+}
+
+.recover-security-note,
+.recover-disclaimer {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.recover-security-note {
+    margin-top: 16px;
+}
+
+.recover-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.recover-actions .login-button {
+    width: 100%;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.recover-secondary-button {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.recover-secondary-button:hover {
+    border-color: var(--primary-b);
+    background: #f5f7fc;
+    text-decoration: none;
+}
+
+.recover-secondary-button:focus-visible {
+    outline: 3px solid rgba(73, 104, 213, 0.3);
+    outline-offset: 2px;
+}
+
+.recover-container .recover-disclaimer {
+    margin-top: 14px;
+}
+
+.recover-container .help-text {
+    margin-top: 20px;
+    font-size: 12px;
+}
+
 .form-eyebrow {
     color: var(--primary-b);
     font-size: 14px;
