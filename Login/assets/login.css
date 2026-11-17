@@ -26,6 +26,13 @@ body {
     background: var(--white);
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
 a{
     color: var(--primary-b);
     text-decoration: none;

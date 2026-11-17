@@ -7,8 +7,19 @@ const invoiceDialog = document.getElementById("invoiceDialog");
 const invoiceForm = document.getElementById("invoiceForm");
 const companySwitcher = document.getElementById("companySwitcher");
 const companyMenu = document.getElementById("companyMenu");
+const dashboardShell = document.querySelector(".dashboard-shell");
+const sidebarToggle = document.getElementById("sidebarToggle");
 let activeStatus = "all";
 let toastTimer;
+
+sidebarToggle.addEventListener("click", function () {
+    const isCollapsed = dashboardShell.classList.toggle("is-sidebar-collapsed");
+    const label = isCollapsed ? "Expandir painel" : "Recolher painel";
+    sidebarToggle.setAttribute("aria-expanded", String(!isCollapsed));
+    sidebarToggle.setAttribute("aria-label", label);
+    sidebarToggle.title = label;
+    if (isCollapsed) closeCompanyMenu();
+});
 
 function closeCompanyMenu() {
     companyMenu.hidden = true;
