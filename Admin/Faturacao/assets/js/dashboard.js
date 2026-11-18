@@ -11,73 +11,8 @@ const invoiceCurrency = document.getElementById("invoiceCurrency");
 const invoiceIssueDate = document.getElementById("invoiceIssueDate");
 const invoiceDueDate = document.getElementById("invoiceDueDate");
 const invoiceDiscount = document.getElementById("invoiceDiscount");
-const companySwitcher = document.getElementById("companySwitcher");
-const companyMenu = document.getElementById("companyMenu");
-const settingsMenuToggle = document.getElementById("settingsMenuToggle");
-const settingsSubmenu = document.getElementById("settingsSubmenu");
-const dashboardShell = document.querySelector(".dashboard-shell");
-const sidebarToggle = document.getElementById("sidebarToggle");
 let activeStatus = "all";
 let toastTimer;
-
-sidebarToggle.addEventListener("click", function () {
-    const isCollapsed = dashboardShell.classList.toggle("is-sidebar-collapsed");
-    const label = isCollapsed ? "Expandir painel" : "Recolher painel";
-    sidebarToggle.setAttribute("aria-expanded", String(!isCollapsed));
-    sidebarToggle.setAttribute("aria-label", label);
-    sidebarToggle.title = label;
-    if (isCollapsed) closeCompanyMenu();
-});
-
-function closeCompanyMenu() {
-    companyMenu.hidden = true;
-    companySwitcher.setAttribute("aria-expanded", "false");
-}
-
-function closeSettingsMenu() {
-    settingsSubmenu.hidden = true;
-    settingsMenuToggle.setAttribute("aria-expanded", "false");
-}
-
-companySwitcher.addEventListener("click", function () {
-    const isOpening = companyMenu.hidden;
-    companyMenu.hidden = !isOpening;
-    companySwitcher.setAttribute("aria-expanded", String(isOpening));
-});
-
-settingsMenuToggle.addEventListener("click", function () {
-    const isOpening = settingsSubmenu.hidden;
-    settingsSubmenu.hidden = !isOpening;
-    settingsMenuToggle.setAttribute("aria-expanded", String(isOpening));
-    if (isOpening) closeCompanyMenu();
-});
-
-document.getElementById("manageCompanies").addEventListener("click", function () {
-    closeCompanyMenu();
-    showToast("A gestão de empresas estará disponível em breve.");
-});
-
-document.addEventListener("click", function (event) {
-    if (!event.target.closest(".company-menu")) {
-        closeCompanyMenu();
-    }
-    if (!event.target.closest(".settings-menu")) {
-        closeSettingsMenu();
-    }
-});
-
-document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-        if (!companyMenu.hidden) {
-            closeCompanyMenu();
-            companySwitcher.focus();
-        }
-        if (!settingsSubmenu.hidden) {
-            closeSettingsMenu();
-            settingsMenuToggle.focus();
-        }
-    }
-});
 
 function showToast(message) {
     pageToast.textContent = message;
@@ -411,35 +346,4 @@ invoiceForm.addEventListener("submit", function (event) {
 
 document.getElementById("filterButton").addEventListener("click", function () {
     showToast("Use as separadores de estado ou a pesquisa para filtrar facturas.");
-});
-
-document.getElementById("mobileMenu").addEventListener("click", function (event) {
-    const isOpen = document.getElementById("sidebar").classList.toggle("is-open");
-    event.currentTarget.setAttribute("aria-expanded", String(isOpen));
-});
-
-document.querySelectorAll(".nav-link[href^='#']").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-        if (link.hash === "#dashboard") {
-            event.preventDefault();
-            window.scrollTo({ top: 0, behavior: "auto" });
-        }
-
-        if (link.hash !== "#dashboard" && link.hash !== "#invoices") {
-            showToast("Esta secção estará disponível em breve.");
-        }
-        if (window.innerWidth <= 820) {
-            document.getElementById("sidebar").classList.remove("is-open");
-            document.getElementById("mobileMenu").setAttribute("aria-expanded", "false");
-        }
-    });
-});
-
-document.querySelectorAll(".collection-action, tbody a").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-        if (link.getAttribute("href") !== "#invoices") {
-            event.preventDefault();
-            showToast("Os detalhes da factura serão ligados ao sistema de faturação.");
-        }
-    });
 });

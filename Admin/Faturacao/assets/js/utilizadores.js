@@ -1,11 +1,3 @@
-const dashboardShell = document.querySelector(".dashboard-shell");
-const sidebar = document.getElementById("sidebar");
-const sidebarToggle = document.getElementById("sidebarToggle");
-const mobileMenu = document.getElementById("mobileMenu");
-const companySwitcher = document.getElementById("companySwitcher");
-const companyMenu = document.getElementById("companyMenu");
-const settingsMenuToggle = document.getElementById("settingsMenuToggle");
-const settingsSubmenu = document.getElementById("settingsSubmenu");
 const userRows = document.getElementById("userRows");
 const userSearch = document.getElementById("userSearch");
 const globalSearch = document.getElementById("globalSearch");
@@ -42,16 +34,6 @@ function showToast(message) {
     toastTimer = setTimeout(function () {
         pageToast.classList.remove("is-visible");
     }, 2800);
-}
-
-function closeCompanyMenu() {
-    companyMenu.hidden = true;
-    companySwitcher.setAttribute("aria-expanded", "false");
-}
-
-function closeSettingsMenu() {
-    settingsSubmenu.hidden = true;
-    settingsMenuToggle.setAttribute("aria-expanded", "false");
 }
 
 function updateCounts() {
@@ -376,6 +358,8 @@ function openProfileDialog(card) {
 function createProfileCard(name, description, access) {
     const card = document.createElement("article");
     card.className = "role-card";
+    card.tabIndex = 0;
+    card.setAttribute("aria-label", `Editar perfil ${name}`);
     card.dataset.profileId = String(nextRecordId++);
     card.dataset.profile = name;
     card.dataset.description = description;
@@ -522,8 +506,25 @@ roleGrid.addEventListener("click", function (event) {
         return;
     }
 
-    if (!event.target.closest(".profile-delete-button")) return;
-    requestProfileDelete(card);
+    if (event.target.closest(".profile-delete-button")) {
+        requestProfileDelete(card);
+        return;
+    }
+
+    if (!event.target.closest("button")) openProfileDialog(card);
+});
+
+roleGrid.querySelectorAll(".role-card").forEach(function (card) {
+    card.tabIndex = 0;
+    card.setAttribute("aria-label", `Editar perfil ${card.dataset.profile}`);
+});
+
+roleGrid.addEventListener("keydown", function (event) {
+    const card = event.target.closest(".role-card");
+    if (!card || card !== event.target) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openProfileDialog(card);
 });
 
 document.getElementById("confirmDeleteRecord").addEventListener("click", function () {
@@ -606,75 +607,18 @@ document.querySelectorAll("[data-user-status]").forEach(function (tab) {
 
 userRows.addEventListener("click", function (event) {
     const editButton = event.target.closest(".user-edit-button");
-    if (editButton) openUserDialog(editButton.closest("tr"));
+    if (editButton) {
+        openUserDialog(editButton.closest("tr"));
+        return;
+    }
+    const identity = event.target.closest(".client-cell");
+    if (identity) openUserDialog(identity.closest("tr"));
 });
 
 userSearch.addEventListener("input", filterUsers);
 globalSearch.addEventListener("input", function () {
     userSearch.value = globalSearch.value;
     filterUsers();
-});
-
-companySwitcher.addEventListener("click", function () {
-    const isOpening = companyMenu.hidden;
-    companyMenu.hidden = !isOpening;
-    companySwitcher.setAttribute("aria-expanded", String(isOpening));
-    if (isOpening) closeSettingsMenu();
-});
-
-settingsMenuToggle.addEventListener("click", function () {
-    const isOpening = settingsSubmenu.hidden;
-    settingsSubmenu.hidden = !isOpening;
-    settingsMenuToggle.setAttribute("aria-expanded", String(isOpening));
-    if (isOpening) closeCompanyMenu();
-});
-
-document.getElementById("manageCompanies").addEventListener("click", function () {
-    closeCompanyMenu();
-    showToast("A gestão de empresas estará disponível em breve.");
-});
-
-document.addEventListener("click", function (event) {
-    if (!event.target.closest(".company-menu")) closeCompanyMenu();
-    if (!event.target.closest(".settings-menu")) closeSettingsMenu();
-
-    if (window.innerWidth <= 820 && event.target.closest(".side-nav .nav-link")) {
-        sidebar.classList.remove("is-open");
-        mobileMenu.setAttribute("aria-expanded", "false");
-    }
-});
-
-document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape") return;
-    if (!companyMenu.hidden) {
-        closeCompanyMenu();
-        companySwitcher.focus();
-    }
-    if (!settingsSubmenu.hidden) {
-        closeSettingsMenu();
-        settingsMenuToggle.focus();
-    }
-});
-
-sidebarToggle.addEventListener("click", function () {
-    const isCollapsed = dashboardShell.classList.toggle("is-sidebar-collapsed");
-    const label = isCollapsed ? "Expandir painel" : "Recolher painel";
-    sidebarToggle.setAttribute("aria-expanded", String(!isCollapsed));
-    sidebarToggle.setAttribute("aria-label", label);
-    sidebarToggle.title = label;
-    if (isCollapsed) closeCompanyMenu();
-});
-
-mobileMenu.addEventListener("click", function () {
-    const isOpen = sidebar.classList.toggle("is-open");
-    mobileMenu.setAttribute("aria-expanded", String(isOpen));
-});
-
-document.querySelectorAll(".side-nav .nav-link[href^='#']").forEach(function (link) {
-    link.addEventListener("click", function (event) {
-        event.preventDefault();
-        showToast("Esta secção estará disponível em breve.");
-    });
 });
 
 updateCounts();

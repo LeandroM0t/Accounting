@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workflow | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <script src="assets/js/sidebar.js" defer></script>
+    <script src="assets/js/workflow-engine.js" defer></script>
+    <script src="assets/js/workflows.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><a href="dashboard.html">Faturação</a><span class="crumb-separator">›</span><a href="utilizadores.html">Opções</a><span class="crumb-separator">›</span><strong>Workflow</strong></div>
+        </header>
+        <main class="page-content workflow-content">
+          <section class="page-heading">
+            <div><h1>Workflow</h1><p>Automatize tarefas usando eventos e acções da Finora.</p></div>
+            <div class="heading-actions">
+              <button class="button button-primary" id="createWorkflowButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                Criar workflow
+              </button>
+            </div>
+          </section>
+
+          <section class="workflow-metrics" aria-label="Resumo dos workflows">
+            <article class="metric-card"><div class="metric-label">Workflows criados</div><strong class="metric-value" id="workflowTotal">0</strong><p class="metric-note">Regras guardadas neste navegador</p></article>
+            <article class="metric-card"><div class="metric-label">Activos</div><strong class="metric-value" id="workflowActive">0</strong><p class="metric-note">A executar automaticamente</p></article>
+            <article class="metric-card"><div class="metric-label">Execuções</div><strong class="metric-value" id="workflowRuns">0</strong><p class="metric-note">Inclui execuções de teste</p></article>
+            <article class="metric-card"><div class="metric-label">Tarefas abertas</div><strong class="metric-value" id="workflowOpenTasks">0</strong><p class="metric-note">Criadas pelas automações</p></article>
+          </section>
+
+          <section class="panel workflow-list-panel" aria-labelledby="workflowListTitle">
+            <div class="workflow-panel-heading">
+              <div><h2 id="workflowListTitle">Os seus workflows</h2><p>Configure o evento, as condições e as acções de cada regra.</p></div>
+            </div>
+            <div class="workflow-list" id="workflowList"></div>
+            <div class="workflow-empty" id="workflowEmptyState" hidden>
+              <span class="workflow-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="14" width="7" height="6" rx="1" /><path d="M10 7h3a2 2 0 0 1 2 2v5M14 17h-3a2 2 0 0 1-2-2v-5" /></svg>
+              </span>
+              <h3>Comece a automatizar tarefas</h3>
+              <p>Crie um workflow para reagir a facturas ou convites de utilizadores.</p>
+              <button class="button button-primary" id="createFirstWorkflow" type="button">Criar o primeiro workflow</button>
+            </div>
+          </section>
+
+          <div class="workflow-secondary-grid">
+            <section class="panel workflow-data-panel" aria-labelledby="workflowTasksTitle">
+              <div class="workflow-panel-heading"><div><h2 id="workflowTasksTitle">Tarefas de acompanhamento</h2><p>Itens criados pelos workflows.</p></div></div>
+              <div class="workflow-data-list" id="workflowTasks"></div>
+            </section>
+            <section class="panel workflow-data-panel" aria-labelledby="workflowHistoryTitle">
+              <div class="workflow-panel-heading"><div><h2 id="workflowHistoryTitle">Histórico de execuções</h2><p>Actividade recente e resultados dos testes.</p></div></div>
+              <div class="workflow-data-list" id="workflowHistory"></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="invoice-dialog workflow-dialog" id="workflowDialog" aria-label="Criar workflow">
+      <form method="dialog">
+        <button class="dialog-close" id="closeWorkflowDialog" type="submit" value="close" aria-label="Fechar janela">×</button>
+      </form>
+    </dialog>
+
+    <dialog class="invoice-dialog workflow-delete-dialog" id="workflowDeleteDialog" aria-labelledby="workflowDeleteTitle">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div><span class="invoice-company-label">AUTOMAÇÕES FINORA</span><h2 id="workflowDeleteTitle">Eliminar workflow?</h2><p id="workflowDeleteDescription"></p></div>
+          <button class="dialog-close" type="submit" value="cancel" aria-label="Fechar janela">×</button>
+        </div>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancelWorkflowDelete" type="submit" value="cancel">Cancelar</button>
+          <button class="button button-danger" id="confirmWorkflowDelete" type="button">Eliminar workflow</button>
+        </div>
+      </form>
+    </dialog>
+    <p class="page-toast" id="pageToast" role="status" aria-live="polite"></p>
+  </body>
+</html>
