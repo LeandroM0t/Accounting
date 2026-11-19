@@ -6,7 +6,7 @@ Authentication. It listens only on `127.0.0.1:3001` by default.
 ## Requirements
 
 - .NET 10 SDK
-- SQL Server at `DESKTOP-H13DA2M\Leandro`
+- SQL Server at `DESKTOP-H13DA2M`
 - An existing database named `AccountingAppDb`
 - The Windows account running the API must have database access and permission to create tables
 

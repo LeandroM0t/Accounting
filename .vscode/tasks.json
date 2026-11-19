@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Finora: restaurar",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "restore",
+        "${workspaceFolder}/Backend/Finora.Api.csproj"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Finora: compilar",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/Backend/Finora.Api.csproj",
+        "--no-restore"
+      ],
+      "dependsOn": "Finora: restaurar",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Finora: restaurar e executar API",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/Backend/Finora.Api.csproj"
+      ],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}
