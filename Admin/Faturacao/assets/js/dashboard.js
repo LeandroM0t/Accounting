@@ -170,19 +170,40 @@ document.getElementById("exportButton").addEventListener("click", function () {
             ];
         })
     ];
-    const csv = csvRows
-        .map((row) =>
-            row.map((value) => `"${value.replaceAll('"', '""')}"`).join(",")
-        )
-        .join("\r\n");
+    const format = document.getElementById("exportFormat").value;
+    const isExcel = format === "excel";
+    const escapeXml = (value) => value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;"
+    })[character]);
+    const content = isExcel
+        ? `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="Facturas"><Table>
+  ${csvRows.map((row) => `<Row>${row.map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join("")}</Row>`).join("\n  ")}
+ </Table></Worksheet>
+</Workbook>`
+        : csvRows
+            .map((row) =>
+                row.map((value) => `"${value.replaceAll('"', '""')}"`).join(",")
+            )
+            .join("\r\n");
     const downloadUrl = URL.createObjectURL(
-        new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })
+        new Blob(
+            [isExcel ? content : `\uFEFF${content}`],
+            { type: isExcel ? "application/vnd.ms-excel;charset=utf-8" : "text/csv;charset=utf-8" }
+        )
     );
     const downloadLink = document.createElement("a");
     downloadLink.href = downloadUrl;
-    downloadLink.download = "finora-facturas.csv";
+    downloadLink.download = `finora-facturas.${isExcel ? "xls" : "csv"}`;
     downloadLink.click();
-    URL.revokeObjectURL(downloadUrl);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 });
 
 document.getElementById("createInvoiceButton").addEventListener("click", function () {

@@ -62,6 +62,10 @@ if (sidebar && dashboardShell) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10" /></svg>
             Produtos <small class="nav-caption">Em breve</small>
           </a>
+          <a class="nav-link" data-page="logistica" href="logistica.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v11H3zM15 10h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18.5" cy="19" r="1.5" /></svg>
+            Logística <small class="nav-caption">Em breve</small>
+          </a>
           <a class="nav-link" data-page="subscricoes" href="subscricoes.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /><path d="M17 8a6 6 0 0 1 2 4M7 16a6 6 0 0 1-2-4" /></svg>
             Subscrições <small class="nav-caption">Em breve</small>

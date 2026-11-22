@@ -125,6 +125,13 @@
             </svg>
             Produtos
           </a>
+          <a class="nav-link" href="logistica.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h9l4 4v14H6z" />
+              <path d="M14 3v5h5M9 12h7M9 16h7" />
+            </svg>
+            Logística <small>24</small>
+          </a>
           <a class="nav-link" href="#subscriptions">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 8h13l-3-3M20 16H7l3 3" />
@@ -257,6 +264,11 @@
                 </svg>
                 Exportar
               </button>
+              <label class="visually-hidden" for="exportFormat">Formato de exportação</label>
+              <select class="export-format" id="exportFormat" aria-label="Formato de exportação">
+                <option value="csv">CSV</option>
+                <option value="excel">Excel (.xls)</option>
+              </select>
               <button
                 class="button button-primary"
                 id="createInvoiceButton"
