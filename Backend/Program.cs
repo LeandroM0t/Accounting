@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using System.Data;
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Microsoft.Data.SqlClient;
+using Npgsql;
+using NpgsqlTypes;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Finora")
@@ -44,15 +44,15 @@ api.MapGet("/health/ready", async (ILogger<Program> logger) =>
 {
     try
     {
-        await using var connection = new SqlConnection(connectionString);
+        await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
-        await using var command = new SqlCommand("SELECT 1;", connection);
+        await using var command = new NpgsqlCommand("SELECT 1;", connection);
         await command.ExecuteScalarAsync();
         return Results.Ok(new { status = "ready", database = GetDatabaseName(connectionString) });
     }
-    catch (SqlException exception)
+    catch (NpgsqlException exception)
     {
-        logger.LogError(exception, "SQL Server readiness check failed.");
+        logger.LogError(exception, "PostgreSQL readiness check failed.");
         return Results.Json(
             new { error = new { code = "database_unavailable", message = "The database is not available." } },
             statusCode: StatusCodes.Status503ServiceUnavailable);
@@ -62,10 +62,10 @@ api.MapGet("/health/ready", async (ILogger<Program> logger) =>
 api.MapGet("/companies", async () =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        SELECT CompanyId, Name, TaxNumber, Email, Phone, CreatedAt
-        FROM dbo.Companies
-        ORDER BY Name;
+    await using var command = new NpgsqlCommand("""
+        SELECT company_id, name, tax_number, email, phone, created_at
+        FROM companies
+        ORDER BY name;
         """, connection);
     await using var reader = await command.ExecuteReaderAsync();
     var companies = new List<CompanyResponse>();
@@ -92,16 +92,15 @@ api.MapPost("/companies", async Task<IResult> (CompanyInput input) =>
         return Invalid("contact", "Tax number, phone, or email is invalid.");
 
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        INSERT INTO dbo.Companies (Name, TaxNumber, Email, Phone)
-        OUTPUT INSERTED.CompanyId, INSERTED.Name, INSERTED.TaxNumber,
-               INSERTED.Email, INSERTED.Phone, INSERTED.CreatedAt
-        VALUES (@name, @taxNumber, @email, @phone);
+    await using var command = new NpgsqlCommand("""
+        INSERT INTO companies (name, tax_number, email, phone)
+        VALUES (@name, @taxNumber, @email, @phone)
+        RETURNING company_id, name, tax_number, email, phone, created_at;
         """, connection);
-    command.Parameters.Add("@name", SqlDbType.NVarChar, 200).Value = name;
-    AddNullable(command, "@taxNumber", SqlDbType.NVarChar, 50, taxNumber);
-    AddNullable(command, "@email", SqlDbType.NVarChar, 254, input.Email?.Trim());
-    AddNullable(command, "@phone", SqlDbType.NVarChar, 30, phone);
+    command.Parameters.AddWithValue("name", name);
+    AddNullable(command, "taxNumber", NpgsqlDbType.Varchar, taxNumber);
+    AddNullable(command, "email", NpgsqlDbType.Varchar, input.Email?.Trim());
+    AddNullable(command, "phone", NpgsqlDbType.Varchar, phone);
     await using var reader = await command.ExecuteReaderAsync();
     await reader.ReadAsync();
     var company = new CompanyResponse(
@@ -113,10 +112,10 @@ api.MapPost("/companies", async Task<IResult> (CompanyInput input) =>
 api.MapGet("/clients", async () =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        SELECT ClientId, Name, Email, Phone, TaxNumber, CreatedAt
-        FROM dbo.Clients
-        ORDER BY Name;
+    await using var command = new NpgsqlCommand("""
+        SELECT client_id, name, email, phone, tax_number, created_at
+        FROM clients
+        ORDER BY name;
         """, connection);
     await using var reader = await command.ExecuteReaderAsync();
     var clients = new List<ClientResponse>();
@@ -139,16 +138,15 @@ api.MapPost("/clients", async Task<IResult> (ClientInput input) =>
         return Invalid("contact", "Phone, tax number, or email is invalid.");
 
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        INSERT INTO dbo.Clients (Name, Email, Phone, TaxNumber)
-        OUTPUT INSERTED.ClientId, INSERTED.Name, INSERTED.Email,
-               INSERTED.Phone, INSERTED.TaxNumber, INSERTED.CreatedAt
-        VALUES (@name, @email, @phone, @taxNumber);
+    await using var command = new NpgsqlCommand("""
+        INSERT INTO clients (name, email, phone, tax_number)
+        VALUES (@name, @email, @phone, @taxNumber)
+        RETURNING client_id, name, email, phone, tax_number, created_at;
         """, connection);
-    command.Parameters.Add("@name", SqlDbType.NVarChar, 200).Value = name;
-    AddNullable(command, "@email", SqlDbType.NVarChar, 254, input.Email?.Trim());
-    AddNullable(command, "@phone", SqlDbType.NVarChar, 30, phone);
-    AddNullable(command, "@taxNumber", SqlDbType.NVarChar, 50, taxNumber);
+    command.Parameters.AddWithValue("name", name);
+    AddNullable(command, "email", NpgsqlDbType.Varchar, input.Email?.Trim());
+    AddNullable(command, "phone", NpgsqlDbType.Varchar, phone);
+    AddNullable(command, "taxNumber", NpgsqlDbType.Varchar, taxNumber);
     await using var reader = await command.ExecuteReaderAsync();
     await reader.ReadAsync();
     var client = new ClientResponse(
@@ -160,10 +158,10 @@ api.MapPost("/clients", async Task<IResult> (ClientInput input) =>
 api.MapGet("/products", async () =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        SELECT ProductId, Name, Description, UnitPrice, Currency, IsActive, CreatedAt
-        FROM dbo.Products
-        ORDER BY Name;
+    await using var command = new NpgsqlCommand("""
+        SELECT product_id, name, description, unit_price, currency, is_active, created_at
+        FROM products
+        ORDER BY name;
         """, connection);
     await using var reader = await command.ExecuteReaderAsync();
     var products = new List<ProductResponse>();
@@ -189,19 +187,18 @@ api.MapPost("/products", async Task<IResult> (ProductInput input) =>
         return Invalid("price", "unitPrice must be non-negative with at most two decimals, and currency must be a three-letter code.");
 
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        INSERT INTO dbo.Products (Name, Description, UnitPrice, Currency, IsActive)
-        OUTPUT INSERTED.ProductId, INSERTED.Name, INSERTED.Description,
-               INSERTED.UnitPrice, INSERTED.Currency, INSERTED.IsActive, INSERTED.CreatedAt
-        VALUES (@name, @description, @unitPrice, @currency, @isActive);
+    await using var command = new NpgsqlCommand("""
+        INSERT INTO products (name, description, unit_price, currency, is_active)
+        VALUES (@name, @description, @unitPrice, @currency, @isActive)
+        RETURNING product_id, name, description, unit_price, currency, is_active, created_at;
         """, connection);
-    command.Parameters.Add("@name", SqlDbType.NVarChar, 200).Value = name;
-    AddNullable(command, "@description", SqlDbType.NVarChar, 1000, description);
-    command.Parameters.Add("@unitPrice", SqlDbType.Decimal).Value = RoundMoney(input.UnitPrice.Value);
+    command.Parameters.AddWithValue("name", name);
+    AddNullable(command, "description", NpgsqlDbType.Varchar, description);
+    command.Parameters.AddWithValue("unitPrice", RoundMoney(input.UnitPrice.Value));
     command.Parameters["@unitPrice"].Precision = 18;
     command.Parameters["@unitPrice"].Scale = 2;
-    command.Parameters.Add("@currency", SqlDbType.Char, 3).Value = currency;
-    command.Parameters.Add("@isActive", SqlDbType.Bit).Value = input.IsActive ?? true;
+    command.Parameters.AddWithValue("currency", currency);
+    command.Parameters.AddWithValue("isActive", input.IsActive ?? true);
     await using var reader = await command.ExecuteReaderAsync();
     await reader.ReadAsync();
     var product = new ProductResponse(
@@ -225,19 +222,20 @@ api.MapGet("/invoices", async (HttpRequest request) =>
         return Invalid("status", "status must be Pago, Pendente, Vencido, or Rascunho.");
 
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        SELECT TOP (@take)
-            i.InvoiceId, i.InvoiceNumber, i.CompanyId, co.Name,
-            i.ClientId, cl.Name, cl.Email, i.IssueDate, i.DueDate, i.Status,
-            i.Currency, i.Subtotal, i.TaxRate, i.Discount, i.Total, i.CreatedAt
-        FROM dbo.Invoices AS i
-        INNER JOIN dbo.Clients AS cl ON cl.ClientId = i.ClientId
-        LEFT JOIN dbo.Companies AS co ON co.CompanyId = i.CompanyId
-        WHERE @status IS NULL OR i.Status = @status
-        ORDER BY i.IssueDate DESC, i.InvoiceId DESC;
+    await using var command = new NpgsqlCommand("""
+        SELECT
+            i.invoice_id, i.invoice_number, i.company_id, co.name,
+            i.client_id, cl.name, cl.email, i.issue_date, i.due_date, i.status,
+            i.currency, i.subtotal, i.tax_rate, i.discount, i.total, i.created_at
+        FROM invoices AS i
+        INNER JOIN clients AS cl ON cl.client_id = i.client_id
+        LEFT JOIN companies AS co ON co.company_id = i.company_id
+        WHERE @status IS NULL OR i.status = @status
+        ORDER BY i.issue_date DESC, i.invoice_id DESC
+        LIMIT @take;
         """, connection);
-    command.Parameters.Add("@take", SqlDbType.Int).Value = take;
-    AddNullable(command, "@status", SqlDbType.NVarChar, 20, status);
+    command.Parameters.AddWithValue("take", take);
+    AddNullable(command, "status", NpgsqlDbType.Varchar, status);
     await using var reader = await command.ExecuteReaderAsync();
     var invoices = new List<InvoiceResponse>();
     while (await reader.ReadAsync())
@@ -249,29 +247,29 @@ api.MapGet("/invoices/{id:int}", async Task<IResult> (int id) =>
 {
     if (id < 1) return Invalid("id", "id must be a positive integer.");
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var command = new SqlCommand("""
-        SELECT i.InvoiceId, i.InvoiceNumber, i.CompanyId, co.Name,
-               i.ClientId, cl.Name, cl.Email, i.IssueDate, i.DueDate, i.Status,
-               i.Currency, i.Subtotal, i.TaxRate, i.Discount, i.Total, i.CreatedAt
-        FROM dbo.Invoices AS i
-        INNER JOIN dbo.Clients AS cl ON cl.ClientId = i.ClientId
-        LEFT JOIN dbo.Companies AS co ON co.CompanyId = i.CompanyId
-        WHERE i.InvoiceId = @id;
+    await using var command = new NpgsqlCommand("""
+        SELECT i.invoice_id, i.invoice_number, i.company_id, co.name,
+               i.client_id, cl.name, cl.email, i.issue_date, i.due_date, i.status,
+               i.currency, i.subtotal, i.tax_rate, i.discount, i.total, i.created_at
+        FROM invoices AS i
+        INNER JOIN clients AS cl ON cl.client_id = i.client_id
+        LEFT JOIN companies AS co ON co.company_id = i.company_id
+        WHERE i.invoice_id = @id;
         """, connection);
-    command.Parameters.Add("@id", SqlDbType.Int).Value = id;
+    command.Parameters.AddWithValue("id", id);
     await using var reader = await command.ExecuteReaderAsync();
     if (!await reader.ReadAsync())
         return Results.NotFound(new { error = new { code = "invoice_not_found", message = "Invoice not found." } });
     var invoice = ReadInvoice(reader);
     await reader.CloseAsync();
 
-    await using var itemsCommand = new SqlCommand("""
-        SELECT InvoiceItemId, ProductId, Description, Quantity, UnitPrice, LineTotal
-        FROM dbo.InvoiceItems
-        WHERE InvoiceId = @id
-        ORDER BY InvoiceItemId;
+    await using var itemsCommand = new NpgsqlCommand("""
+        SELECT invoice_item_id, product_id, description, quantity, unit_price, line_total
+        FROM invoice_items
+        WHERE invoice_id = @id
+        ORDER BY invoice_item_id;
         """, connection);
-    itemsCommand.Parameters.Add("@id", SqlDbType.Int).Value = id;
+    itemsCommand.Parameters.AddWithValue("id", id);
     await using var itemsReader = await itemsCommand.ExecuteReaderAsync();
     var items = new List<InvoiceItemResponse>();
     while (await itemsReader.ReadAsync())
@@ -326,34 +324,33 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
     var total = RoundMoney(subtotal + tax - discount);
 
     await using var connection = await OpenConnectionAsync(connectionString);
-    await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync();
+    await using var transaction = await connection.BeginTransactionAsync();
     try
     {
-        await using var command = new SqlCommand("""
-            INSERT INTO dbo.Invoices
-                (InvoiceNumber, CompanyId, ClientId, IssueDate, DueDate, Status,
-                 Currency, Subtotal, TaxRate, Discount, Total)
-            OUTPUT INSERTED.InvoiceId, INSERTED.InvoiceNumber, INSERTED.CompanyId,
-                   INSERTED.ClientId, INSERTED.IssueDate, INSERTED.DueDate, INSERTED.Status,
-                   INSERTED.Currency, INSERTED.Subtotal, INSERTED.TaxRate,
-                   INSERTED.Discount, INSERTED.Total, INSERTED.CreatedAt
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO invoices
+                (invoice_number, company_id, client_id, issue_date, due_date, status,
+                 currency, subtotal, tax_rate, discount, total)
             VALUES
                 (@invoiceNumber, @companyId, @clientId, @issueDate, @dueDate, @status,
-                 @currency, @subtotal, @taxRate, @discount, @total);
+                 @currency, @subtotal, @taxRate, @discount, @total)
+            RETURNING invoice_id, invoice_number, company_id, client_id, issue_date, due_date,
+                      status, currency, subtotal, tax_rate, discount, total, created_at;
             """, connection, transaction);
-        command.Parameters.Add("@invoiceNumber", SqlDbType.NVarChar, 50).Value = invoiceNumber;
-        command.Parameters.Add("@companyId", SqlDbType.Int).Value = input.CompanyId is null
-            ? DBNull.Value
-            : input.CompanyId.Value;
-        command.Parameters.Add("@clientId", SqlDbType.Int).Value = input.ClientId;
-        command.Parameters.Add("@issueDate", SqlDbType.Date).Value = issueDate;
-        command.Parameters.Add("@dueDate", SqlDbType.Date).Value = dueDate;
-        command.Parameters.Add("@status", SqlDbType.NVarChar, 20).Value = input.Status ?? "Pendente";
-        command.Parameters.Add("@currency", SqlDbType.Char, 3).Value = currency;
-        AddDecimal(command, "@subtotal", subtotal, 18, 2);
-        AddDecimal(command, "@taxRate", taxRate, 5, 2);
-        AddDecimal(command, "@discount", discount, 18, 2);
-        AddDecimal(command, "@total", total, 18, 2);
+        command.Parameters.AddWithValue("invoiceNumber", invoiceNumber);
+        command.Parameters.Add(new NpgsqlParameter("companyId", NpgsqlDbType.Integer)
+        {
+            Value = input.CompanyId is null ? DBNull.Value : input.CompanyId.Value
+        });
+        command.Parameters.AddWithValue("clientId", input.ClientId);
+        command.Parameters.AddWithValue("issueDate", issueDate);
+        command.Parameters.AddWithValue("dueDate", dueDate);
+        command.Parameters.AddWithValue("status", input.Status ?? "Pendente");
+        command.Parameters.AddWithValue("currency", currency);
+        AddDecimal(command, "subtotal", subtotal, 18, 2);
+        AddDecimal(command, "taxRate", taxRate, 5, 2);
+        AddDecimal(command, "discount", discount, 18, 2);
+        AddDecimal(command, "total", total, 18, 2);
         await using var reader = await command.ExecuteReaderAsync();
         await reader.ReadAsync();
         var savedInvoice = new InvoiceResponse(
@@ -369,20 +366,21 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
         foreach (var item in items)
         {
             var lineTotal = RoundMoney(item.Quantity!.Value * item.UnitPrice!.Value);
-            await using var itemCommand = new SqlCommand("""
-                INSERT INTO dbo.InvoiceItems
-                    (InvoiceId, ProductId, Description, Quantity, UnitPrice, LineTotal)
-                OUTPUT INSERTED.InvoiceItemId
-                VALUES (@invoiceId, @productId, @description, @quantity, @unitPrice, @lineTotal);
+            await using var itemCommand = new NpgsqlCommand("""
+                INSERT INTO invoice_items
+                    (invoice_id, product_id, description, quantity, unit_price, line_total)
+                VALUES (@invoiceId, @productId, @description, @quantity, @unitPrice, @lineTotal)
+                RETURNING invoice_item_id;
                 """, connection, transaction);
-            itemCommand.Parameters.Add("@invoiceId", SqlDbType.Int).Value = savedInvoice.Id;
-            itemCommand.Parameters.Add("@productId", SqlDbType.Int).Value = item.ProductId is null
-                ? DBNull.Value
-                : item.ProductId.Value;
-            itemCommand.Parameters.Add("@description", SqlDbType.NVarChar, 500).Value = item.Description!;
-            AddDecimal(itemCommand, "@quantity", item.Quantity.Value, 18, 2);
-            AddDecimal(itemCommand, "@unitPrice", item.UnitPrice.Value, 18, 2);
-            AddDecimal(itemCommand, "@lineTotal", lineTotal, 18, 2);
+            itemCommand.Parameters.AddWithValue("invoiceId", savedInvoice.Id);
+            itemCommand.Parameters.Add(new NpgsqlParameter("productId", NpgsqlDbType.Integer)
+            {
+                Value = item.ProductId is null ? DBNull.Value : item.ProductId.Value
+            });
+            itemCommand.Parameters.AddWithValue("description", item.Description!);
+            AddDecimal(itemCommand, "quantity", item.Quantity.Value, 18, 2);
+            AddDecimal(itemCommand, "unitPrice", item.UnitPrice.Value, 18, 2);
+            AddDecimal(itemCommand, "lineTotal", lineTotal, 18, 2);
             var itemId = (int)(await itemCommand.ExecuteScalarAsync())!;
             savedItems.Add(new InvoiceItemResponse(
                 itemId, item.ProductId, item.Description!, item.Quantity.Value,
@@ -394,14 +392,17 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
             $"/api/v1/invoices/{savedInvoice.Id}",
             new { data = savedInvoice with { Items = savedItems } });
     }
-    catch (SqlException exception) when (exception.Number is 2601 or 2627 or 547)
+    catch (PostgresException exception) when (
+        exception.SqlState is PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.ForeignKeyViolation)
     {
         await transaction.RollbackAsync();
         return Results.Conflict(new
         {
             error = new
             {
-                code = exception.Number is 2601 or 2627 ? "duplicate_or_related_record" : "related_record",
+                code = exception.SqlState == PostgresErrorCodes.UniqueViolation
+                    ? "duplicate_record"
+                    : "related_record",
                 message = "The invoice number or a referenced company, client, or product is invalid."
             }
         });
@@ -410,33 +411,32 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
 
 app.Run("http://127.0.0.1:3001");
 
-static async Task<SqlConnection> OpenConnectionAsync(string connectionString)
+static async Task<NpgsqlConnection> OpenConnectionAsync(string connectionString)
 {
-    var connection = new SqlConnection(connectionString);
+    var connection = new NpgsqlConnection(connectionString);
     await connection.OpenAsync();
     return connection;
 }
 
-static string GetDatabaseName(string connectionString) =>
-    new SqlConnectionStringBuilder(connectionString).InitialCatalog;
+static string? GetDatabaseName(string connectionString) =>
+    new NpgsqlConnectionStringBuilder(connectionString).Database;
 
-static string? NullableString(SqlDataReader reader, int ordinal) =>
+static string? NullableString(NpgsqlDataReader reader, int ordinal) =>
     reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
 
 static void AddNullable(
-    SqlCommand command,
+    NpgsqlCommand command,
     string name,
-    SqlDbType type,
-    int size,
+    NpgsqlDbType type,
     string? value)
 {
-    var parameter = command.Parameters.Add(name, type, size);
+    var parameter = command.Parameters.Add(name, type);
     parameter.Value = value is null ? DBNull.Value : value;
 }
 
-static void AddDecimal(SqlCommand command, string name, decimal value, byte precision, byte scale)
+static void AddDecimal(NpgsqlCommand command, string name, decimal value, byte precision, byte scale)
 {
-    var parameter = command.Parameters.Add(name, SqlDbType.Decimal);
+    var parameter = command.Parameters.Add(name, NpgsqlDbType.Numeric);
     parameter.Precision = precision;
     parameter.Scale = scale;
     parameter.Value = RoundMoney(value);
@@ -482,7 +482,7 @@ static bool TryDate(string? value, out DateTime date) =>
 static IResult Invalid(string field, string message) =>
     Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
-static InvoiceResponse ReadInvoice(SqlDataReader reader) =>
+static InvoiceResponse ReadInvoice(NpgsqlDataReader reader) =>
     new(
         reader.GetInt32(0), reader.GetString(1),
         reader.IsDBNull(2) ? null : reader.GetInt32(2), NullableString(reader, 3),

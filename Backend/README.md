@@ -1,31 +1,51 @@
 # Finora API
 
-The API is an ASP.NET Core service connected to Microsoft SQL Server using Windows Integrated
-Authentication. It listens only on `127.0.0.1:3001` by default.
+The API is an ASP.NET Core service using PostgreSQL through the Npgsql .NET driver. It listens
+only on `127.0.0.1:3001` by default.
 
 ## Requirements
 
 - .NET 10 SDK
-- SQL Server at `DESKTOP-H13DA2M`
-- An existing database named `AccountingAppDb`
-- The Windows account running the API must have database access and permission to create tables
+- PostgreSQL server
+- A local PostgreSQL role matching the Linux account that runs the API, with ownership of
+  `AccountingAppDb`
 
-## Configure and run
+The default connection uses the local PostgreSQL Unix socket and peer authentication. It stores
+no database password. If you use TCP or password authentication instead, override
+`ConnectionStrings__Finora` with your own connection string and keep credentials out of source
+control.
 
-The default connection is in `appsettings.json`. Override it locally without changing source
-control by setting the `ConnectionStrings__Finora` environment variable. The connection uses
-Windows Integrated Authentication; no username or password is stored by this project.
+## Install and configure PostgreSQL on Ubuntu
 
-From the repository root in PowerShell:
-
-```powershell
-dotnet restore Backend\Finora.Api.csproj
-dotnet run --project Backend\Finora.Api.csproj
+```bash
+sudo apt update
+sudo apt install postgresql
+sudo systemctl enable --now postgresql
+sudo -u postgres createuser --login luvflava
+sudo -u postgres createdb --owner=luvflava AccountingAppDb
+psql -h /var/run/postgresql -U luvflava -d AccountingAppDb -f Backend/schema.sql
 ```
 
-In SQL Server Management Studio, connect to the configured database and run `Backend\schema.sql`.
-The script creates missing Finora tables and indexes; it does not create or drop the database.
-Review the script before running it against a database that already contains Finora tables.
+The role name must match the Linux account that runs the API. If the role or database already
+exists, keep it and ensure the role owns `AccountingAppDb`. `schema.sql` creates the Finora tables
+and indexes without dropping existing data.
+
+## Restore, build, and run
+
+From the repository root:
+
+```bash
+dotnet restore Backend/Finora.Api.csproj
+dotnet build Backend/Finora.Api.csproj --no-restore
+dotnet run --project Backend/Finora.Api.csproj
+```
+
+Override the connection locally without changing source control by setting
+`ConnectionStrings__Finora`, for example:
+
+```bash
+export ConnectionStrings__Finora='Host=localhost;Port=5432;Database=AccountingAppDb;Username=finora_app;Password=your-local-secret'
+```
 
 Check the service and its database connection:
 
@@ -42,10 +62,6 @@ Check the service and its database connection:
 - `GET /api/v1/invoices/{id}` (includes invoice items)
 - `POST /api/v1/invoices` (saves the invoice and its items transactionally)
 
-Request and response bodies use JSON. Invoice statuses are `Pago`, `Pendente`, `Vencido`, and
-`Rascunho`. The API validates inputs, uses SQL parameters, and calculates invoice totals on the
-server.
-
 The API permits the listed development origins, including `null` for pages opened from `file://`.
-It is intentionally bound to the local machine and has no user authentication yet. Do not change
-the binding or expose it to a public network without adding authentication and authorization.
+It is intentionally bound to the local machine and has no user authentication yet. Do not expose
+it to a public network without adding authentication and authorization.
