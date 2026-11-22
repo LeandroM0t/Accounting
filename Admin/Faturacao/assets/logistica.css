@@ -1,0 +1,420 @@
+
+/* =========================================
+   FINORA - CLIENTES
+   Extends dashboard.css
+========================================= */
+
+.clients-content {
+    padding-top: 27px;
+}
+
+/* PAGE HEADER */
+
+.clients-content .page-heading {
+    margin-bottom: 20px;
+}
+
+.clients-content .heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.clients-content .heading-actions .button {
+    min-height: 31px;
+    font-size: 9px;
+}
+
+/* CLIENT METRICS */
+
+.clients-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 14px;
+}
+
+.clients-metrics .metric-card {
+    min-height: 100px;
+}
+
+.client-metric-icon {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border-radius: 6px;
+    background: #edf1ff;
+    color: var(--blue);
+    font-size: 13px;
+}
+
+.clients-metrics .metric-card:nth-child(2)
+.client-metric-icon {
+    background: #eaf6ef;
+    color: var(--green);
+}
+
+.clients-metrics .metric-card:nth-child(3)
+.client-metric-icon {
+    background: #fff2df;
+    color: #b37420;
+}
+
+.clients-metrics .metric-card:nth-child(4)
+.client-metric-icon {
+    background: #f0f2f5;
+    color: #687386;
+}
+
+/* CLIENT PANEL */
+
+.clients-panel {
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.clients-panel .invoices-heading {
+    min-height: 54px;
+    padding: 13px 15px;
+}
+
+.clients-subtitle {
+    color: var(--muted);
+    font-size: 8px;
+}
+
+.clients-panel .count-badge {
+    margin-left: 5px;
+}
+
+.clients-toolbar {
+    min-height: 43px;
+}
+
+.clients-toolbar .invoice-tabs {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.clients-toolbar .invoice-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* CLIENT TABLE */
+
+.clients-table-scroll {
+    max-height: 520px;
+}
+
+.clients-table {
+    min-width: 700px;
+}
+
+.clients-table th,
+.clients-table td {
+    height: 43px;
+    padding: 0 12px;
+}
+
+.clients-table th {
+    height: 31px;
+}
+
+.clients-table th:first-child,
+.clients-table td:first-child {
+    width: 24%;
+    padding-left: 15px;
+}
+
+.clients-table th:nth-child(2),
+.clients-table td:nth-child(2) {
+    width: 17%;
+}
+
+.clients-table th:nth-child(3),
+.clients-table td:nth-child(3) {
+    width: 19%;
+}
+
+.clients-table th:nth-child(4),
+.clients-table td:nth-child(4) {
+    width: 12%;
+}
+
+.clients-table th:nth-child(5),
+.clients-table td:nth-child(5) {
+    width: 12%;
+}
+
+.clients-table th:last-child,
+.clients-table td:last-child {
+    width: 16%;
+}
+
+.clients-table .client-cell {
+    gap: 8px;
+}
+
+.clients-table .client-cell > i {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-radius: 7px;
+    background: #edf1ff;
+    color: var(--blue);
+    font-size: 9px;
+}
+
+.clients-table .client-cell > span {
+    font-size: 9px;
+}
+
+.clients-table .client-cell small {
+    font-size: 8px;
+}
+
+/* STATUS */
+
+.client-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 7px;
+    font-weight: 600;
+}
+
+.client-status.active {
+    background: #eaf6ef;
+    color: #34815d;
+}
+
+.client-status.inactive {
+    background: #fff0f0;
+    color: #a13d44;
+}
+
+/* ACTIONS */
+
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.client-actions button {
+    display: grid;
+    width: 25px;
+    height: 25px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: #596579;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.client-actions button:hover {
+    background: #edf1ff;
+    color: var(--blue);
+}
+
+.client-actions .delete-client:hover {
+    background: #fff0f0;
+    color: #a13d44;
+}
+
+/* EMPTY STATE */
+
+.client-empty {
+    padding: 35px 15px !important;
+    color: var(--muted);
+    text-align: center;
+    white-space: normal;
+}
+
+/* TABLE FOOTER */
+
+.clients-panel .table-footer {
+    padding: 11px 15px;
+}
+
+.clients-panel .table-footer > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.clients-panel .table-footer button {
+    min-height: 25px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: white;
+    font-size: 8px;
+    cursor: pointer;
+}
+
+.clients-panel .table-footer button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.clients-panel .table-footer span {
+    color: var(--muted);
+    font-size: 8px;
+}
+
+/* CLIENT DIALOG */
+
+.client-dialog {
+    width: min(650px, calc(100vw - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.client-dialog form {
+    display: block;
+    padding: 0;
+}
+
+.client-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px 16px;
+    padding: 18px 22px 22px;
+}
+
+.client-form-grid .invoice-field {
+    min-width: 0;
+}
+
+.client-form-grid .invoice-field input,
+.client-form-grid .invoice-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: white;
+    color: var(--ink);
+    font-size: 9px;
+}
+
+.client-form-grid .invoice-field input:focus,
+.client-form-grid .invoice-field select:focus {
+    border-color: var(--blue);
+    outline: 2px solid rgba(73,104,213,.12);
+}
+
+.client-dialog .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 13px 22px 16px;
+    border-top: 1px solid var(--line);
+}
+
+.client-dialog .dialog-actions .button {
+    min-height: 32px;
+    padding: 0 13px;
+    font-size: 9px;
+}
+
+/* TOAST */
+
+.clients-content .page-toast {
+    position: fixed;
+    z-index: 20;
+    right: 22px;
+    bottom: 20px;
+    max-width: calc(100vw - 40px);
+    padding: 11px 16px;
+    border-radius: 7px;
+    background: var(--navy);
+    color: white;
+    font-size: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: .2s ease;
+}
+
+.clients-content .page-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1120px) {
+    .clients-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+
+    .clients-content .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .clients-content .heading-actions {
+        width: 100%;
+    }
+
+    .clients-content .heading-actions .button {
+        flex: 1;
+    }
+
+    .clients-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .clients-metrics .metric-card {
+        padding: 11px 9px;
+    }
+
+    .clients-panel .invoices-heading {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .clients-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 7px 10px;
+    }
+
+    .clients-toolbar .invoice-tools,
+    .clients-toolbar .table-search {
+        width: 100%;
+    }
+
+    .clients-toolbar .invoice-tabs {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .client-form-grid {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .client-dialog .dialog-actions {
+        padding: 12px 15px;
+    }
+
+    .clients-panel .table-footer {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+    }
+}
