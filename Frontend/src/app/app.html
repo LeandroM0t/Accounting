@@ -1,12 +1,25 @@
+<div class="app-controls" aria-label="Application settings">
+  <button type="button" class="theme-button" (click)="toggleTheme()">
+    {{ theme === 'dark' ? copy.lightTheme : copy.darkTheme }}
+  </button>
+  <label>
+    <span class="visually-hidden">{{ copy.language }}</span>
+    <select [value]="language" (change)="changeLanguage($event)" [attr.aria-label]="copy.language">
+      <option value="pt-AO">Português</option>
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="zh-CN">中文</option>
+    </select>
+  </label>
+</div>
 <main class="welcome">
   <section class="welcome-card" aria-labelledby="welcome-title">
-    <span class="eyebrow">Plataforma de faturação</span>
+    <span class="eyebrow">{{ copy.eyebrow }}</span>
     <h1 id="welcome-title">{{ title }}</h1>
     <p>
-      O frontend Angular da Finora está pronto para evoluir. O painel actual
-      continua disponível enquanto as funcionalidades são migradas.
+      {{ copy.description }}
     </p>
-    <span class="status">Base Angular instalada</span>
+    <span class="status">{{ copy.status }}</span>
   </section>
 </main>
 <router-outlet />

@@ -10,8 +10,9 @@ only on `127.0.0.1:3001` by default.
 - A local PostgreSQL role matching the Linux account that runs the API, with ownership of
   `AccountingAppDb`
 
-The default connection uses the local PostgreSQL Unix socket and peer authentication. It stores
-no database password. If you use TCP or password authentication instead, override
+The default connection uses the local PostgreSQL Unix socket on port `5433` and peer
+authentication. It stores no database password. If PostgreSQL uses a different port, or you use
+TCP or password authentication, override
 `ConnectionStrings__Finora` with your own connection string and keep credentials out of source
 control.
 
@@ -21,14 +22,27 @@ control.
 sudo apt update
 sudo apt install postgresql
 sudo systemctl enable --now postgresql
-sudo -u postgres createuser --login luvflava
-sudo -u postgres createdb --owner=luvflava AccountingAppDb
-psql -h /var/run/postgresql -U luvflava -d AccountingAppDb -f Backend/schema.sql
+sudo -u postgres createuser --port=5433 --login luvflava
+sudo -u postgres createdb --port=5433 --owner=luvflava AccountingAppDb
+psql -h /var/run/postgresql -p 5433 -U luvflava -d AccountingAppDb -f Backend/schema.sql
 ```
 
 The role name must match the Linux account that runs the API. If the role or database already
-exists, keep it and ensure the role owns `AccountingAppDb`. `schema.sql` creates the Finora tables
-and indexes without dropping existing data.
+exists, keep it and ensure the role owns `AccountingAppDb`. Use the PostgreSQL cluster's actual
+port if it is not `5433`. `schema.sql` creates the Finora tables and indexes without dropping
+existing data.
+
+## Connect from VS Code
+
+The Microsoft PostgreSQL extension (`ms-ossdata.vscode-pgsql`) is installed. In VS Code, run
+`PGSQL: Add New Connection` and enter:
+
+- Host: `/var/run/postgresql`
+- Port: `5433`
+- Database: `AccountingAppDb`
+- User: your Linux username (for this setup, `luvflava`)
+
+The socket connection uses local peer authentication, so no database password is needed.
 
 ## Restore, build, and run
 
@@ -52,6 +66,8 @@ Check the service and its database connection:
 - `GET http://127.0.0.1:3001/api/v1`
 - `GET http://127.0.0.1:3001/api/v1/health`
 - `GET http://127.0.0.1:3001/api/v1/health/ready`
+- `http://127.0.0.1:3001/swagger` (Swagger UI)
+- `http://127.0.0.1:3001/swagger/v1/swagger.json` (OpenAPI document)
 
 ## API endpoints
 

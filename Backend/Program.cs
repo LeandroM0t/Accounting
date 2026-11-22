@@ -15,9 +15,18 @@ builder.Services.AddCors(options => options.AddPolicy("FinoraFrontend", policy =
     policy.SetIsOriginAllowed(origin => allowedOriginSet.Contains(origin))
         .AllowAnyHeader()
         .AllowAnyMethod()));
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(options =>
+{
+    options.Title = "Finora API";
+    options.Version = "v1";
+});
 
 var app = builder.Build();
 app.UseCors("FinoraFrontend");
+
+app.UseOpenApi();
+app.UseSwaggerUi();
 
 app.MapGet("/", () => Results.Ok(new
 {

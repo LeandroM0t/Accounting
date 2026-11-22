@@ -3,6 +3,41 @@
   min-height: 100vh;
 }
 
+.app-controls {
+  position: fixed;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-controls button,
+.app-controls select {
+  min-height: 2rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font: inherit;
+}
+
+.app-controls button {
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .welcome {
   display: grid;
   min-height: 100vh;
@@ -13,14 +48,14 @@
 .welcome-card {
   width: min(100%, 38rem);
   padding: clamp(2rem, 6vw, 4rem);
-  border: 1px solid #e6e9f0;
+  border: 1px solid var(--app-border);
   border-radius: 1.5rem;
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 1.5rem 5rem rgb(24 39 75 / 10%);
 }
 
 .eyebrow {
-  color: #64748b;
+  color: var(--app-muted);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -29,7 +64,7 @@
 
 h1 {
   margin: 0.75rem 0 1rem;
-  color: #14213d;
+  color: var(--app-ink);
   font-size: clamp(2.5rem, 8vw, 4rem);
   letter-spacing: -0.06em;
 }
@@ -37,7 +72,7 @@ h1 {
 p {
   max-width: 32rem;
   margin: 0;
-  color: #526078;
+  color: var(--app-muted);
   font-size: 1.05rem;
   line-height: 1.7;
 }

@@ -1,0 +1,340 @@
+.finora-controls {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.finora-floating-controls {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  right: 20px;
+  padding: 6px 9px;
+  border: 1px solid #e6e9ef;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 22px rgba(21, 33, 54, 0.12);
+}
+
+.finora-control-anchor {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.finora-control-button {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 32px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #566177;
+  cursor: pointer;
+}
+
+.finora-control-button:hover,
+.finora-control-button[aria-expanded="true"] {
+  background: #f0f3f8;
+}
+
+.finora-control-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.finora-bell.has-notifications {
+  color: #3453bd;
+}
+
+.finora-notification-dot {
+  display: none;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #d33f49;
+}
+
+.notification-button.has-notification .notification-dot {
+  display: block;
+}
+
+.finora-language-label {
+  display: flex;
+  align-items: center;
+}
+
+.finora-language {
+  max-width: 92px;
+  height: 30px;
+  padding: 0 20px 0 7px;
+  border: 1px solid #e6e9ef;
+  border-radius: 7px;
+  background: transparent;
+  color: #566177;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.finora-divider {
+  width: 1px;
+  height: 20px;
+  background: #e6e9ef;
+}
+
+.finora-user {
+  border-radius: 50%;
+  background: #edf1ff;
+  color: #4968d5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.finora-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(300px, calc(100vw - 28px));
+  padding: 14px;
+  border: 1px solid #e6e9ef;
+  border-radius: 11px;
+  background: #fff;
+  color: #263228;
+  box-shadow: 0 14px 36px rgba(21, 33, 54, 0.18);
+}
+
+.finora-popover[hidden] {
+  display: none;
+}
+
+.finora-popover h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.finora-empty {
+  margin: 0;
+  padding: 12px 4px;
+  color: #788294;
+  font-size: 11px;
+}
+
+.finora-notification-list {
+  display: grid;
+  max-height: 300px;
+  gap: 5px;
+  overflow: auto;
+}
+
+.finora-notification-item,
+.finora-menu-action {
+  display: block;
+  padding: 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.finora-notification-item:hover,
+.finora-menu-action:hover {
+  background: #f5f7fc;
+  text-decoration: none;
+}
+
+.finora-user-heading {
+  display: grid;
+  gap: 4px;
+  padding: 2px 8px 10px;
+  border-bottom: 1px solid #e6e9ef;
+}
+
+.finora-user-heading strong {
+  font-size: 12px;
+}
+
+.finora-user-heading span {
+  color: #788294;
+  font-size: 10px;
+}
+
+.finora-logout {
+  color: #a13d44;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #171b24;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .finora-floating-controls,
+html[data-theme="dark"] .finora-popover {
+  border-color: #353c4a;
+  background: #222834;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .finora-control-button {
+  color: #c4cce0;
+}
+
+html[data-theme="dark"] .finora-control-button:hover,
+html[data-theme="dark"] .finora-control-button[aria-expanded="true"],
+html[data-theme="dark"] .finora-notification-item:hover,
+html[data-theme="dark"] .finora-menu-action:hover {
+  background: #303848;
+}
+
+html[data-theme="dark"] .finora-user {
+  background: #354166;
+  color: #d4dcff;
+}
+
+html[data-theme="dark"] .finora-language {
+  border-color: #424a59;
+  background: #222834;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .finora-divider,
+html[data-theme="dark"] .finora-user-heading {
+  border-color: #353c4a;
+}
+
+html[data-theme="dark"] .finora-divider {
+  background: #353c4a;
+}
+
+html[data-theme="dark"] .finora-empty,
+html[data-theme="dark"] .finora-user-heading span {
+  color: #aab3c3;
+}
+
+html[data-theme="dark"] .topbar {
+  border-color: #353c4a;
+  background: rgba(31, 37, 49, 0.96);
+}
+
+html[data-theme="dark"] .dashboard-main,
+html[data-theme="dark"] .page-content {
+  background-color: #171b24;
+}
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .invoice-dialog,
+html[data-theme="dark"] .invoice-dialog form,
+html[data-theme="dark"] .workflow-card,
+html[data-theme="dark"] .role-card,
+html[data-theme="dark"] .users-panel,
+html[data-theme="dark"] .management-side-panel,
+html[data-theme="dark"] .invoice-summary,
+html[data-theme="dark"] .table-wrap {
+  border-color: #353c4a;
+  background-color: #222834;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .global-search,
+html[data-theme="dark"] .table-search,
+html[data-theme="dark"] input:not([type="checkbox"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  border-color: #424a59;
+  background-color: #1c222d;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #aab3c3;
+}
+
+html[data-theme="dark"] table th,
+html[data-theme="dark"] table td,
+html[data-theme="dark"] .invoice-items-section,
+html[data-theme="dark"] .invoice-totals,
+html[data-theme="dark"] .user-profile,
+html[data-theme="dark"] .company-dropdown-divider {
+  border-color: #353c4a;
+}
+
+html[data-theme="dark"] .company-dropdown,
+html[data-theme="dark"] .settings-submenu,
+html[data-theme="dark"] .company-switcher,
+html[data-theme="dark"] .company-option {
+  border-color: #353c4a;
+  background-color: #222834;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .company-monogram {
+  background: #303848;
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .breadcrumbs strong,
+html[data-theme="dark"] .page-heading,
+html[data-theme="dark"] .panel-heading,
+html[data-theme="dark"] .invoice-dialog h2,
+html[data-theme="dark"] .invoice-dialog h3 {
+  color: #e7eaf0;
+}
+
+html[data-theme="dark"] .login-form-panel,
+html[data-theme="dark"] .form-panel,
+html[data-theme="dark"] .features-card {
+  background-color: #222834;
+  color: #e7eaf0;
+}
+
+@media (max-width: 700px) {
+  .finora-controls {
+    gap: 5px;
+  }
+
+  .finora-language {
+    max-width: 70px;
+  }
+
+  .finora-floating-controls {
+    top: 10px;
+    right: 10px;
+  }
+}

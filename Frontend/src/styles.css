@@ -2,11 +2,28 @@
   box-sizing: border-box;
 }
 
+:root {
+  --app-canvas: #f5f7fb;
+  --app-surface: #fff;
+  --app-ink: #14213d;
+  --app-muted: #526078;
+  --app-border: #e6e9f0;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-canvas: #171b24;
+  --app-surface: #222834;
+  --app-ink: #e7eaf0;
+  --app-muted: #aab3c3;
+  --app-border: #353c4a;
+}
+
 body {
   min-width: 20rem;
   min-height: 100vh;
   margin: 0;
-  background: #f5f7fb;
+  background: var(--app-canvas);
   font-family: Montserrat, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
