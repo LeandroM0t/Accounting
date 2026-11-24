@@ -406,7 +406,8 @@ input:focus-visible {
 }
 
 .settings-submenu-link:hover,
-.settings-submenu-link:focus-visible {
+.settings-submenu-link:focus-visible,
+.settings-submenu-link.is-active {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }

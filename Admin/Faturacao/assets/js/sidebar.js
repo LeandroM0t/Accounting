@@ -51,10 +51,14 @@ if (sidebar && dashboardShell) {
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
               </button>
             </div>
-            <div class="settings-submenu" id="clientsSubmenu" role="group" aria-label="Clientes e empresas" hidden>
+            <div class="settings-submenu" id="clientsSubmenu" role="group" aria-label="Empresas e utilizadores" hidden>
               <a class="settings-submenu-link" data-page="empresas" href="empresas.html">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-4h2v4" /></svg>
                 <span>Empresas</span>
+              </a>
+              <a class="settings-submenu-link" data-page="utilizadores" href="utilizadores.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>
+                <span>Utilizadores</span>
               </a>
             </div>
           </div>
@@ -65,6 +69,10 @@ if (sidebar && dashboardShell) {
           <a class="nav-link" data-page="logistica" href="logistica.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v11H3zM15 10h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18.5" cy="19" r="1.5" /></svg>
             Logística <small class="nav-caption">Em breve</small>
+          </a>
+          <a class="nav-link" data-page="agt" href="agt.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></svg>
+            AGT <small class="nav-caption">Em breve</small>
           </a>
           <a class="nav-link" data-page="subscricoes" href="subscricoes.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" /><path d="M17 8a6 6 0 0 1 2 4M7 16a6 6 0 0 1-2-4" /></svg>
@@ -88,10 +96,6 @@ if (sidebar && dashboardShell) {
               <svg class="submenu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
             <div class="settings-submenu" id="settingsSubmenu" role="group" aria-label="Opções" hidden>
-              <a class="settings-submenu-link" data-page="utilizadores" href="utilizadores.html">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>
-                <span>Utilizadores e permissões</span>
-              </a>
               <a class="settings-submenu-link" data-page="workflow" href="workflow.html">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="14" width="7" height="6" rx="1" /><path d="M10 7h3a2 2 0 0 1 2 2v5M14 17h-3a2 2 0 0 1-2-2v-5" /></svg>
                 <span>Workflow</span>
@@ -118,14 +122,14 @@ if (sidebar && dashboardShell) {
 
     const settingsSubmenu = document.getElementById("settingsSubmenu");
     const settingsMenuToggle = document.getElementById("settingsMenuToggle");
-    if (pageName === "utilizadores" || pageName === "workflow") {
+    if (pageName === "workflow") {
         settingsSubmenu.hidden = false;
         settingsMenuToggle.setAttribute("aria-expanded", "true");
     }
 
     const clientsSubmenu = document.getElementById("clientsSubmenu");
     const clientsMenuToggle = document.getElementById("clientsMenuToggle");
-    if (pageName === "empresas") {
+    if (pageName === "empresas" || pageName === "clientes" || pageName === "utilizadores") {
         clientsSubmenu.hidden = false;
         clientsMenuToggle.setAttribute("aria-expanded", "true");
     }

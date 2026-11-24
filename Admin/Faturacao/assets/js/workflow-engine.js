@@ -139,6 +139,7 @@
             condition: values.condition,
             actions: [...new Set(values.actions)],
             enabled: Boolean(values.enabled),
+            diagram: values.diagram || (existing && existing.diagram) || null,
             processedEvents: existing ? existing.processedEvents || [] : [],
             createdAt: existing ? existing.createdAt : new Date().toISOString(),
             updatedAt: new Date().toISOString()

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Crie e teste workflows visuais na Finora." />
+    <title>Criar workflow | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <link rel="stylesheet" href="assets/workflow-builder.css" />
+    <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <script src="../../Assets/app-controls.js" defer></script>
+    <script src="assets/js/sidebar.js" defer></script>
+    <script src="assets/js/workflow-engine.js" defer></script>
+    <script src="assets/js/workflow-builder.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><a href="dashboard.html">Faturação</a><span class="crumb-separator">›</span><a href="workflow.html">Workflow</a><span class="crumb-separator">›</span><strong>Editor visual</strong></div>
+          <div class="workflow-builder-top-actions">
+            <button class="workflow-icon-button" id="shortcutsButton" type="button" aria-label="Atalhos do teclado" title="Atalhos do teclado">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 9h1m3 0h1m3 0h1m-8 3h1m3 0h1m3 0h1M8 15h8" /></svg>
+            </button>
+            <button class="button button-secondary" id="cancelWorkflowButton" type="button">Voltar</button>
+            <button class="button button-primary" id="saveWorkflowButton" type="button">Guardar workflow</button>
+          </div>
+        </header>
+
+        <main class="page-content workflow-builder-content">
+          <section class="workflow-builder-heading">
+            <label for="workflowName">Nome do workflow</label>
+            <input id="workflowName" type="text" maxlength="80" placeholder="Ex.: Acompanhar facturas vencidas" />
+            <span class="workflow-builder-status" id="builderStatus" role="status">Pronto para criar</span>
+          </section>
+
+          <section class="workflow-builder" aria-label="Editor visual do workflow">
+            <aside class="workflow-palette" aria-label="Elementos do workflow">
+              <div class="workflow-palette-heading">
+                <div><h1>Elementos</h1><p>Seleccione um elemento para o adicionar.</p></div>
+              </div>
+              <div id="workflowPalette"></div>
+            </aside>
+
+            <div class="workflow-canvas-area">
+              <div class="workflow-canvas-toolbar" aria-label="Ferramentas do canvas">
+                <button class="workflow-tool-button" type="button" data-tool="space" title="Ferramenta de espaço (S)" aria-label="Activar ferramenta de espaço">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M8 8h8v8H8z" /></svg>
+                </button>
+                <button class="workflow-tool-button" type="button" data-tool="hand" title="Ferramenta mão (H)" aria-label="Activar ferramenta mão">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.7-2.9L3.8 15a1.5 1.5 0 0 1 2.4-1.8L8 15" /></svg>
+                </button>
+                <button class="workflow-tool-button" type="button" data-tool="lasso" title="Ferramenta laço (L)" aria-label="Activar ferramenta laço">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 9 2.7 9 6s-4 6-9 6-9-2.7-9-6 4-6 9-6Z" /><path d="M8 16c0 2 1 3 3 3s3-1 3-3" /></svg>
+                </button>
+                <button class="workflow-tool-button" type="button" data-tool="connect" title="Ferramenta de ligação global (C)" aria-label="Activar ferramenta de ligação global">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3" /><circle cx="18" cy="6" r="3" /><circle cx="18" cy="18" r="3" /><path d="m9 11 6-4m-6 6 6 4" /></svg>
+                </button>
+                <span class="workflow-tool-divider"></span>
+                <span id="activeToolLabel">Ferramenta de selecção</span>
+              </div>
+
+              <div class="workflow-stage-viewport" id="workflowViewport">
+                <div class="workflow-stage-scaler" id="workflowStageScaler">
+                  <div class="workflow-stage" id="workflowStage" aria-label="Grelha de criação do workflow">
+                    <svg class="workflow-connections" id="workflowConnections" aria-label="Ligações do workflow"></svg>
+                    <div class="workflow-nodes" id="workflowNodes"></div>
+                    <div class="workflow-canvas-hint" id="canvasHint">
+                      <strong>Comece pelo evento inicial</strong>
+                      <span>Escolha um elemento na paleta para o colocar na grelha.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="workflow-controls-bottom-left" aria-label="Controlos do canvas">
+                <div class="workflow-control-group" aria-label="Zoom e reposição">
+                  <button class="workflow-icon-button" id="zoomOutButton" type="button" aria-label="Reduzir zoom" title="Reduzir zoom">−</button>
+                  <span id="zoomLevel">100%</span>
+                  <button class="workflow-icon-button" id="zoomInButton" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
+                  <button class="workflow-icon-button" id="resetViewButton" type="button" aria-label="Repor vista" title="Repor vista">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5" /></svg>
+                  </button>
+                </div>
+                <div class="workflow-control-group" aria-label="Abrir e adicionar">
+                  <button class="workflow-icon-button" id="openDiagramButton" type="button" aria-label="Abrir workflow" title="Abrir workflow JSON">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z" /><path d="M3 7V5h7l2 2" /></svg>
+                  </button>
+                  <button class="workflow-icon-button" id="quickAddButton" type="button" aria-label="Adicionar tarefa" title="Adicionar tarefa">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                  <input id="openDiagramInput" type="file" accept="application/json,.json" hidden />
+                </div>
+                <div class="workflow-control-group" aria-label="Exportar workflow">
+                  <button class="workflow-icon-button" id="downloadDiagramButton" type="button" aria-label="Descarregar workflow" title="Descarregar workflow JSON">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16" /></svg>
+                  </button>
+                  <button class="workflow-icon-button" id="downloadImageButton" type="button" aria-label="Descarregar imagem" title="Descarregar imagem SVG">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m21 15-5-5L5 20" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="workflow-controls-bottom-right">
+                <button class="workflow-play-button" id="testWorkflowButton" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z" /></svg>
+                  Testar workflow
+                </button>
+              </div>
+            </div>
+          </section>
+          <p class="workflow-builder-note">Os testes de ligação validam a estrutura visual do diagrama. A execução de automações depende dos eventos e acções configurados.</p>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="workflow-shortcuts-dialog" id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+      <div class="workflow-shortcuts-heading">
+        <div><span>EDITOR VISUAL</span><h2 id="shortcutsTitle">Atalhos do teclado</h2></div>
+        <button class="workflow-icon-button" id="closeShortcutsButton" type="button" aria-label="Fechar">×</button>
+      </div>
+      <dl>
+        <div><dt>Guardar workflow</dt><dd>Ctrl + S</dd></div>
+        <div><dt>Testar workflow</dt><dd>Ctrl + Enter</dd></div>
+        <div><dt>Ferramenta mão</dt><dd>H</dd></div>
+        <div><dt>Ferramenta ligação</dt><dd>C</dd></div>
+        <div><dt>Ferramenta espaço</dt><dd>S</dd></div>
+        <div><dt>Eliminar elemento seleccionado</dt><dd>Delete</dd></div>
+        <div><dt>Aumentar / reduzir zoom</dt><dd>+ / −</dd></div>
+        <div><dt>Cancelar ferramenta</dt><dd>Esc</dd></div>
+      </dl>
+    </dialog>
+    <p class="page-toast" id="pageToast" role="status" aria-live="polite"></p>
+  </body>
+</html>

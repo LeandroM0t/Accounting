@@ -1,7 +1,6 @@
 (() => {
     const engine = window.FinoraWorkflowEngine;
     const workflowList = document.getElementById("workflowList");
-    const workflowDialog = document.getElementById("workflowDialog");
     const deleteDialog = document.getElementById("workflowDeleteDialog");
     const pageToast = document.getElementById("pageToast");
     let deletingId = null;
@@ -184,8 +183,9 @@
         renderHistory(state);
     }
 
-    function openWorkflowDialog() {
-        workflowDialog.showModal();
+    function openWorkflowBuilder(workflowId) {
+        const query = workflowId ? `?workflow=${encodeURIComponent(workflowId)}` : "";
+        window.location.href = `workflow-builder.html${query}`;
     }
 
     function getWorkflow(id) {
@@ -201,7 +201,7 @@
 
         try {
             if (action === "edit") {
-                openWorkflowDialog(workflow);
+                openWorkflowBuilder(workflow.id);
             } else if (action === "toggle") {
                 const updated = engine.toggleWorkflow(id);
                 showToast(updated.enabled ? "Workflow activado." : "Workflow pausado.");
@@ -221,12 +221,8 @@
         }
     }
 
-    document.getElementById("createWorkflowButton").addEventListener("click", openWorkflowDialog);
-    document.getElementById("createFirstWorkflow").addEventListener("click", openWorkflowDialog);
-    document.getElementById("closeWorkflowDialog").addEventListener("click", () => workflowDialog.close());
-    workflowDialog.addEventListener("click", (event) => {
-        if (event.target === workflowDialog) workflowDialog.close();
-    });
+    document.getElementById("createWorkflowButton").addEventListener("click", () => openWorkflowBuilder());
+    document.getElementById("createFirstWorkflow").addEventListener("click", () => openWorkflowBuilder());
 
     workflowList.addEventListener("click", function (event) {
         const button = event.target.closest("[data-action]");
