@@ -120,13 +120,14 @@ a:hover {
 /*Features card*/
 
 .features-card {
-    background: linear-gradient(145deg, #ffffff 0%, #fbfcff 100%);
-    border: 1px solid #e8ebf2;
+    background: linear-gradient(145deg, #f8f9fb 0%, #f0f2f6 100%);
+    border: 1px solid #dfe3eb;
     border-radius: 18px;
     box-shadow: 0 14px 34px rgba(11, 45, 82, 0.08);
     padding: 20px 22px;
     width: 100%;
     color: var(--text);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .feature-heading {
@@ -136,6 +137,8 @@ a:hover {
     padding-bottom: 16px;
     border-bottom: 1px solid #edf0f5;
     font-size: 15px;
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
 }
 
 .feature-heading strong {
@@ -162,7 +165,7 @@ a:hover {
     padding: 12px 8px;
     border-bottom: 1px solid #f0f2f6;
     border-radius: 10px;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .feature:last-child {
@@ -211,8 +214,25 @@ a:hover {
 }
 
 @media (hover: hover) {
+    .features-card:hover {
+        background: linear-gradient(145deg, #edf0f5 0%, #e5e9f0 100%);
+        border-color: #cbd2de;
+        box-shadow: 0 18px 38px rgba(11, 45, 82, 0.16);
+        transform: translateY(-2px);
+    }
+
+    .feature-heading:hover,
     .feature:hover {
-        background: #f8fafc;
+        background: #e2e7ef;
+    }
+
+    .feature:hover {
+        transform: translateX(2px);
+    }
+
+    .feature-heading:hover .feature-icon,
+    .feature:hover .feature-icon {
+        background: linear-gradient(145deg, #dceee9, #dfe4f4);
     }
 }
 

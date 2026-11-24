@@ -4,6 +4,7 @@
     language: "finora.language",
     theme: "finora.theme",
   };
+  const transitionStorageKey = "finora.page-transition";
   const languages = ["pt-AO", "en", "fr", "zh-CN"];
   const translations = {
     en: {
@@ -1615,6 +1616,7 @@
       "Relatórios e workflows": "Reports and workflows",
       "Acessos do portal de clientes": "Client portal access",
       "Outras permissões": "Other permissions",
+      "A carregar página…": "Loading page…",
       "Permissões de consulta": "Viewing permissions",
       "Permissões de gestão": "Management permissions",
       "Escolha cada permissão separadamente.": "Choose each permission separately.",
@@ -1785,6 +1787,7 @@
       "Relatórios e workflows": "Rapports et flux de travail",
       "Acessos do portal de clientes": "Accès au portail client",
       "Outras permissões": "Autres autorisations",
+      "A carregar página…": "Chargement de la page…",
       "Permissões de consulta": "Autorisations de consultation",
       "Permissões de gestão": "Autorisations de gestion",
       "Escolha cada permissão separadamente.": "Choisissez chaque autorisation séparément.",
@@ -1955,6 +1958,7 @@
       "Relatórios e workflows": "报告和工作流",
       "Acessos do portal de clientes": "客户门户访问权限",
       "Outras permissões": "其他权限",
+      "A carregar página…": "正在加载页面…",
       "Permissões de consulta": "查看权限",
       "Permissões de gestão": "管理权限",
       "Escolha cada permissão separadamente.": "分别选择每项权限。",
@@ -2127,6 +2131,8 @@
   }
 
   function installControls() {
+    installPageTransitionLoader();
+
     const appContent = document.querySelector(
       ".dashboard-shell .page-content, .client-portal-shell .page-content",
     );
@@ -2168,8 +2174,9 @@
     setThemeLabel();
 
     themeButton.addEventListener("click", () => {
-      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = nextTheme;
+      const root = document.documentElement;
+      const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = nextTheme;
       localStorage.setItem(storageKeys.theme, nextTheme);
       setThemeLabel();
     });
@@ -2221,6 +2228,74 @@
 
     if (topbar) loadNotifications(controlBar);
     translate(language);
+  }
+
+  function installPageTransitionLoader() {
+    const loader = document.createElement("div");
+    loader.className = "page-transition-loader";
+    loader.setAttribute("role", "status");
+    loader.setAttribute("aria-live", "polite");
+    loader.setAttribute("aria-atomic", "true");
+    const spinner = document.createElement("span");
+    spinner.className = "page-transition-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "page-transition-label";
+    label.textContent = translations[language]?.["A carregar página…"] ?? "A carregar página…";
+    loader.append(spinner, label);
+    document.body.append(loader);
+
+    let navigationPending = false;
+    const showLoader = () => {
+      navigationPending = true;
+      loader.classList.add("is-visible");
+    };
+    const hideLoader = () => {
+      navigationPending = false;
+      loader.classList.remove("is-visible");
+    };
+    const beginNavigation = (navigate) => {
+      if (navigationPending) return;
+      navigationPending = true;
+      sessionStorage.setItem(transitionStorageKey, window.location.origin);
+      loader.classList.add("is-visible");
+      window.setTimeout(navigate, 160);
+    };
+
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0
+        || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+        || !(event.target instanceof Element)) return;
+      const link = event.target.closest("a[href]");
+      if (!link || link.download || link.relList.contains("external")
+        || (link.target && link.target !== "_self")) return;
+      const destination = new URL(link.href, window.location.href);
+      if (!["http:", "https:"].includes(destination.protocol)
+        || destination.origin !== window.location.origin
+        || (destination.pathname === window.location.pathname
+          && destination.search === window.location.search
+          && destination.hash)) return;
+
+      event.preventDefault();
+      beginNavigation(() => window.location.assign(destination.href));
+    });
+
+    const previousOrigin = sessionStorage.getItem(transitionStorageKey);
+    sessionStorage.removeItem(transitionStorageKey);
+    if (previousOrigin === window.location.origin && document.referrer
+      && new URL(document.referrer).origin === window.location.origin) {
+      showLoader();
+    }
+
+    window.addEventListener("beforeunload", () => {
+      sessionStorage.setItem(transitionStorageKey, window.location.origin);
+      showLoader();
+    });
+    window.addEventListener("pageshow", () => {
+      sessionStorage.removeItem(transitionStorageKey);
+      hideLoader();
+    });
+    return beginNavigation;
   }
 
   async function loadNotifications(controlBar) {
