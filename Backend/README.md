@@ -1,7 +1,7 @@
 # Finora API
 
 The API is an ASP.NET Core service using PostgreSQL through the Npgsql .NET driver. It listens
-only on `127.0.0.1:3001` by default. Company and client accounts use PBKDF2 password hashes,
+only on `localhost:3001` by default. Company and client accounts use PBKDF2 password hashes,
 opaque HttpOnly session cookies, and profile permissions enforced by the API.
 
 ## Requirements
@@ -98,6 +98,10 @@ dotnet build Backend/Finora.Api.csproj --no-restore
 dotnet run --project Backend/Finora.Api.csproj
 ```
 
+The API defaults to `http://localhost:3001`. It also serves the HTML application at
+`/Index.html` and the `Assets`, `Admin/Faturacao`, and `Login` paths. Only those frontend
+directories are exposed; the backend source, configuration, and database schema are not.
+
 Override the connection locally without changing source control by setting
 `ConnectionStrings__Finora`, for example:
 
@@ -105,13 +109,35 @@ Override the connection locally without changing source control by setting
 export ConnectionStrings__Finora='Host=localhost;Port=5432;Database=finora_db;Username=finora_app;Password=your-local-secret'
 ```
 
+## Always-on localhost service
+
+The checked-in `finora-api.service` is a user-level systemd unit for this workspace. It binds
+only to `localhost:3001`, starts at boot, and restarts if it exits. The API also serves the HTML
+application, so open `http://localhost:3001/Index.html`.
+
+To install or refresh the service from the repository root:
+
+```bash
+dotnet publish Backend/Finora.Api.csproj -c Release -o Backend/bin/Release/net10.0/publish
+install -D -m 644 Backend/finora-api.service \
+  "$HOME/.config/systemd/user/finora-api.service"
+systemctl --user daemon-reload
+systemctl --user enable --now finora-api.service
+sudo loginctl enable-linger "$USER"
+```
+
+Lingering keeps the user service running after logout and starts it at boot. To check it, run
+`systemctl --user status finora-api.service` and open
+`http://localhost:3001/api/v1/health/ready`. This configuration is intentionally restricted to
+the current computer; LAN and public access are not enabled.
+
 Check the service and its database connection:
 
-- `GET http://127.0.0.1:3001/api/v1`
-- `GET http://127.0.0.1:3001/api/v1/health`
-- `GET http://127.0.0.1:3001/api/v1/health/ready`
-- `http://127.0.0.1:3001/swagger` (Swagger UI)
-- `http://127.0.0.1:3001/swagger/v1/swagger.json` (OpenAPI document)
+- `GET http://localhost:3001/api/v1`
+- `GET http://localhost:3001/api/v1/health`
+- `GET http://localhost:3001/api/v1/health/ready`
+- `http://localhost:3001/swagger` (Swagger UI)
+- `http://localhost:3001/swagger/v1/swagger.json` (OpenAPI document)
 
 ## API endpoints
 

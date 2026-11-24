@@ -4,10 +4,13 @@ using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
 using Finora.Api.Endpoints;
 using Finora.Api.Services;
+using Microsoft.Extensions.FileProviders;
 using Npgsql;
 using NpgsqlTypes;
 
 var builder = WebApplication.CreateBuilder(args);
+var frontendRoot = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, ".."));
+var serverUrls = builder.Configuration["Urls"] ?? "http://127.0.0.1:3001";
 var connectionString = builder.Configuration.GetConnectionString("Finora")
     ?? throw new InvalidOperationException("ConnectionStrings:Finora is not configured.");
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
@@ -45,8 +48,20 @@ var app = builder.Build();
 app.UseCors("FinoraFrontend");
 app.UseRateLimiter();
 
+foreach (var relativePath in new[] { "Assets", "Admin/Faturacao", "Login" })
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(Path.Combine(frontendRoot, relativePath)),
+        RequestPath = $"/{relativePath}"
+    });
+}
+
 app.UseOpenApi();
 app.UseSwaggerUi();
+
+app.MapGet("/Index.html", () =>
+    Results.File(Path.Combine(frontendRoot, "Index.html"), "text/html"));
 
 app.MapGet("/", () => Results.Ok(new
 {
@@ -538,7 +553,7 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input, HttpContext ht
     }
 });
 
-app.Run("http://127.0.0.1:3001");
+app.Run(serverUrls);
 
 static async Task<NpgsqlConnection> OpenConnectionAsync(string connectionString)
 {

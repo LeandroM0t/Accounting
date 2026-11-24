@@ -325,6 +325,23 @@ html[data-theme="dark"] .company-monogram {
   color: #e7eaf0;
 }
 
+html[data-theme="dark"] .profile-dialog .profile-permissions,
+html[data-theme="dark"] .permission-section {
+  border-color: #424a59;
+  background-color: #222834;
+}
+
+html[data-theme="dark"] .permissions-toolbar > p,
+html[data-theme="dark"] .permission-category > h4 {
+  color: #aab3c3;
+}
+
+html[data-theme="dark"] .permission-select-all,
+html[data-theme="dark"] .permission-section > h3,
+html[data-theme="dark"] .permission-option {
+  color: #e7eaf0;
+}
+
 html[data-theme="dark"] .breadcrumbs strong,
 html[data-theme="dark"] .page-heading,
 html[data-theme="dark"] .panel-heading,

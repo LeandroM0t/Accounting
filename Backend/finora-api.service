@@ -1,0 +1,19 @@
+[Unit]
+Description=Finora accounting application
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/Accounting-app/Accounting/Backend
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=Urls=http://localhost:3001
+ExecStart=/usr/bin/dotnet %h/Desktop/Accounting-app/Accounting/Backend/bin/Release/net10.0/publish/Finora.Api.dll
+Restart=always
+RestartSec=10
+TimeoutStartSec=90
+UMask=0077
+
+[Install]
+WantedBy=default.target
