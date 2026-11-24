@@ -41,7 +41,7 @@ function filterInvoices() {
 }
 
 function formatInvoiceAmount(amount) {
-    return amount.toLocaleString("en-US", {
+    return amount.toLocaleString(document.documentElement.lang || "pt-AO", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
@@ -66,7 +66,7 @@ function updateInvoiceTotals() {
     document.getElementById("invoiceTaxDiscount").textContent = format(tax - discount);
     document.getElementById("invoiceTotal").textContent = format(total);
     invoiceDiscount.setCustomValidity(
-        discount > subtotal + tax ? "O desconto não pode exceder o subtotal e o imposto." : ""
+        discount > subtotal + tax ? window.finoraTranslate("O desconto não pode exceder o subtotal e o imposto.") : ""
     );
     document.querySelectorAll(".currency-label").forEach(function (label) {
         label.textContent = currency;
@@ -257,14 +257,14 @@ invoiceIssueDate.addEventListener("change", function () {
     invoiceDueDate.min = invoiceIssueDate.value;
     invoiceDueDate.setCustomValidity(
         invoiceDueDate.value < invoiceIssueDate.value
-            ? "A data de vencimento deve ser igual ou posterior à data de emissão."
+            ? window.finoraTranslate("A data de vencimento deve ser igual ou posterior à data de emissão.")
             : ""
     );
 });
 invoiceDueDate.addEventListener("change", function () {
     invoiceDueDate.setCustomValidity(
         invoiceDueDate.value < invoiceIssueDate.value
-            ? "A data de vencimento deve ser igual ou posterior à data de emissão."
+            ? window.finoraTranslate("A data de vencimento deve ser igual ou posterior à data de emissão.")
             : ""
     );
 });
@@ -326,7 +326,7 @@ invoiceForm.addEventListener("submit", function (event) {
     statusCell.append(status);
 
     const dueDateCell = document.createElement("td");
-    dueDateCell.textContent = new Intl.DateTimeFormat("pt-AO", {
+    dueDateCell.textContent = new Intl.DateTimeFormat(document.documentElement.lang || "pt-AO", {
         day: "2-digit",
         month: "short",
         year: "numeric"

@@ -124,6 +124,20 @@
   display: none;
 }
 
+.app-footer {
+  padding: 14px 30px 18px;
+  border-top: 1px solid #e6e9ef;
+  color: #788294;
+  font-size: 11px;
+  text-align: center;
+}
+
+.client-portal-shell .app-footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+
 .finora-popover h2 {
   margin: 0 0 10px;
   font-size: 13px;
@@ -233,7 +247,8 @@ html[data-theme="dark"] .finora-language {
 }
 
 html[data-theme="dark"] .finora-divider,
-html[data-theme="dark"] .finora-user-heading {
+html[data-theme="dark"] .finora-user-heading,
+html[data-theme="dark"] .app-footer {
   border-color: #353c4a;
 }
 
@@ -242,7 +257,8 @@ html[data-theme="dark"] .finora-divider {
 }
 
 html[data-theme="dark"] .finora-empty,
-html[data-theme="dark"] .finora-user-heading span {
+html[data-theme="dark"] .finora-user-heading span,
+html[data-theme="dark"] .app-footer {
   color: #aab3c3;
 }
 

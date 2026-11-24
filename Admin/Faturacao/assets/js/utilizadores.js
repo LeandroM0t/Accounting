@@ -8,6 +8,11 @@ const userName = document.getElementById("userName");
 const userEmail = document.getElementById("userEmail");
 const userPassword = document.getElementById("userPassword");
 const userRole = document.getElementById("userRole");
+const userDetailsMeta = document.getElementById("userDetailsMeta");
+const userDetailStatus = document.getElementById("userDetailStatus");
+const userDetailCreated = document.getElementById("userDetailCreated");
+const userDetailActivity = document.getElementById("userDetailActivity");
+const deleteUserFromDialog = document.getElementById("deleteUserFromDialog");
 const pageToast = document.getElementById("pageToast");
 const roleGrid = document.getElementById("roleGrid");
 const dialogUserList = document.getElementById("dialogUserList");
@@ -16,134 +21,172 @@ const profileDialog = document.getElementById("profileDialog");
 const profileForm = document.getElementById("profileForm");
 const profileName = document.getElementById("profileName");
 const profileDescription = document.getElementById("profileDescription");
-const profileAccess = document.getElementById("profileAccess");
+const profilePermissionGrid = document.getElementById("profilePermissionGrid");
+const selectAllPermissions = document.getElementById("selectAllPermissions");
 const deleteRecordDialog = document.getElementById("deleteRecordDialog");
 const profileReassignmentField = document.getElementById("profileReassignmentField");
 const profileReassignment = document.getElementById("profileReassignment");
+const permissionLabels = {
+    "dashboard.view": "Consultar o painel",
+    "invoices.view": "Consultar facturas",
+    "invoices.manage": "Gerir facturas",
+    "clients.view": "Consultar clientes",
+    "clients.manage": "Gerir clientes",
+    "companies.view": "Consultar empresas",
+    "companies.manage": "Gerir empresas",
+    "products.view": "Consultar produtos",
+    "products.manage": "Gerir produtos",
+    "payments.view": "Consultar pagamentos",
+    "payments.manage": "Gerir pagamentos",
+    "subscriptions.view": "Consultar subscrições",
+    "subscriptions.manage": "Gerir subscrições",
+    "logistics.view": "Consultar logística",
+    "logistics.manage": "Gerir logística",
+    "agt.view": "Consultar AGT",
+    "agt.manage": "Gerir AGT",
+    "reports.view": "Consultar relatórios",
+    "workflows.view": "Consultar workflows",
+    "workflows.manage": "Gerir workflows",
+    "users.view": "Consultar utilizadores da empresa",
+    "users.manage": "Gerir utilizadores da empresa",
+    "profiles.manage": "Gerir perfis e permissões",
+    "settings.view": "Consultar opções da aplicação",
+    "client_users.view": "Consultar utilizadores dos clientes",
+    "client_users.manage": "Gerir utilizadores dos clientes",
+};
+const permissionGroups = [
+    { title: "Painel e opções", codes: ["dashboard.view", "settings.view"] },
+    { title: "Facturação e pagamentos", codes: ["invoices.view", "invoices.manage", "payments.view", "payments.manage"] },
+    { title: "Clientes e produtos", codes: ["clients.view", "clients.manage", "products.view", "products.manage"] },
+    { title: "Empresa e utilizadores", codes: ["companies.view", "companies.manage", "users.view", "users.manage", "profiles.manage"] },
+    { title: "Operações", codes: ["subscriptions.view", "subscriptions.manage", "logistics.view", "logistics.manage", "agt.view", "agt.manage"] },
+    { title: "Relatórios e workflows", codes: ["reports.view", "workflows.view", "workflows.manage"] },
+    { title: "Acessos do portal de clientes", codes: ["client_users.view", "client_users.manage"] },
+];
+let users = [];
+let profiles = [];
+let permissionCatalog = [];
 let activeStatus = "all";
-let editingRow = null;
-let editingProfile = null;
+let editingUserId = null;
+let editingProfileId = null;
 let deletingRecord = null;
 let toastTimer;
-let nextRecordId = 1;
 
 function showToast(message) {
-    pageToast.textContent = message;
+    pageToast.textContent = window.finoraTranslate?.(message) || message;
     pageToast.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-        pageToast.classList.remove("is-visible");
-    }, 2800);
+    toastTimer = setTimeout(() => pageToast.classList.remove("is-visible"), 2800);
 }
 
-function updateCounts() {
-    const rows = [...userRows.querySelectorAll("tr")];
-    const activeCount = rows.filter((row) => row.dataset.status === "active").length;
-    const pendingCount = rows.length - activeCount;
-
-    document.getElementById("totalUsers").textContent = String(rows.length);
-    document.getElementById("activeUsers").textContent = String(activeCount);
-    document.getElementById("pendingUsers").textContent = String(pendingCount);
-    document.getElementById("usersBadge").textContent = String(rows.length);
+function getInitials(name) {
+    return name.trim().split(/\s+/).slice(0, 2)
+        .map((part) => part.charAt(0).toLocaleUpperCase()).join("");
 }
 
 function filterUsers() {
     const query = userSearch.value.trim().toLocaleLowerCase();
     let visibleCount = 0;
-
-    userRows.querySelectorAll("tr").forEach(function (row) {
+    userRows.querySelectorAll("tr").forEach((row) => {
         const statusMatches = activeStatus === "all" || row.dataset.status === activeStatus;
         const queryMatches = row.textContent.toLocaleLowerCase().includes(query);
-        const isVisible = statusMatches && queryMatches;
-        row.hidden = !isVisible;
-        if (isVisible) visibleCount += 1;
+        row.hidden = !(statusMatches && queryMatches);
+        if (!row.hidden) visibleCount += 1;
     });
-
-    usersCount.textContent = `A mostrar ${visibleCount} de ${userRows.rows.length} utilizadores`;
+    usersCount.textContent = window.finoraTranslate?.("A mostrar {visible} de {total} utilizadores")
+        ?.replace("{visible}", String(visibleCount))
+        .replace("{total}", String(users.length))
+        || `A mostrar ${visibleCount} de ${users.length} utilizadores`;
 }
 
-function getInitials(name) {
-    return name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toLocaleUpperCase())
-        .join("");
+function updateCounts() {
+    const activeCount = users.filter((user) => user.status === "active").length;
+    document.getElementById("totalUsers").textContent = String(users.length);
+    document.getElementById("activeUsers").textContent = String(activeCount);
+    document.getElementById("pendingUsers").textContent = String(users.length - activeCount);
+    document.getElementById("usersBadge").textContent = String(users.length);
 }
 
-function updateRow(row, name, email, role) {
-    row.dataset.userId ||= String(nextRecordId++);
-    row.dataset.name = name;
-    row.dataset.email = email;
-    row.dataset.role = role;
-    const identity = row.querySelector(".client-cell > span");
-    row.querySelector(".client-cell > i").textContent = getInitials(name);
-    identity.querySelector("strong").textContent = name;
-    identity.querySelector("small").textContent = email;
-    row.children[1].textContent = role;
-}
-
-function getProfiles() {
-    return [...roleGrid.querySelectorAll(".role-card")].map(function (card) {
-        card.dataset.profileId ||= String(nextRecordId++);
-        return card;
-    });
-}
-
-function syncUserRoles(selectedRole) {
-    const roles = getProfiles().map((card) => card.dataset.profile);
-    userRole.replaceChildren(...roles.map(function (role) {
-        const option = document.createElement("option");
-        option.value = role;
-        option.textContent = role;
-        return option;
-    }));
-    userRole.value = roles.includes(selectedRole) ? selectedRole : roles[0];
-}
-
-function createPendingRow(name, email, role) {
+function createUserRow(user) {
     const row = document.createElement("tr");
-    row.dataset.userId = String(nextRecordId++);
-    row.dataset.status = "pending";
+    row.dataset.userId = String(user.id);
+    row.dataset.status = user.status;
+    row.dataset.name = user.fullName;
+    row.dataset.email = user.email;
+    row.dataset.role = user.profileName;
+    row.dataset.profileId = String(user.profileId);
+
     const identityCell = document.createElement("td");
-    const identity = document.createElement("span");
-    identity.className = "client-cell";
+    const identity = document.createElement("button");
+    identity.className = "client-cell user-details-button";
+    identity.type = "button";
+    identity.dataset.requiresPermission = "users.view";
+    identity.setAttribute("aria-label", `Abrir detalhes do utilizador ${user.fullName}`);
     const initials = document.createElement("i");
-    initials.textContent = getInitials(name);
+    initials.textContent = getInitials(user.fullName);
     const details = document.createElement("span");
-    const fullName = document.createElement("strong");
-    fullName.textContent = name;
-    const address = document.createElement("small");
-    address.textContent = email;
-    details.append(fullName, address);
+    const name = document.createElement("strong");
+    name.textContent = user.fullName;
+    const email = document.createElement("small");
+    email.textContent = user.email;
+    details.append(name, email);
     identity.append(initials, details);
     identityCell.append(identity);
 
     const roleCell = document.createElement("td");
-    roleCell.textContent = role;
+    roleCell.textContent = user.profileName;
     const statusCell = document.createElement("td");
     const status = document.createElement("span");
-    status.className = "status-pill status-pending";
-    status.textContent = "Convite pendente";
+    status.className = `status-pill ${user.status === "active" ? "status-paid" : "status-pending"}`;
+    status.textContent = window.finoraTranslate?.(user.status === "active" ? "Activo" : "Inactivo")
+        || (user.status === "active" ? "Activo" : "Inactivo");
     statusCell.append(status);
     const activityCell = document.createElement("td");
-    activityCell.textContent = "Convite enviado agora";
+    activityCell.textContent = user.lastActivityAt
+        ? new Intl.DateTimeFormat(document.documentElement.lang || "pt-AO", {
+            dateStyle: "medium",
+            timeStyle: "short",
+        }).format(new Date(user.lastActivityAt))
+        : "—";
     const actionCell = document.createElement("td");
     const editButton = document.createElement("button");
     editButton.className = "user-edit-button";
     editButton.type = "button";
-    editButton.textContent = "Editar";
+    editButton.textContent = window.finoraTranslate?.("Editar") || "Editar";
+    editButton.dataset.requiresPermission = "users.manage";
     actionCell.append(editButton);
-
     row.append(identityCell, roleCell, statusCell, activityCell, actionCell);
-    updateRow(row, name, email, role);
     return row;
+}
+
+function renderUsers() {
+    userRows.replaceChildren(...users.map(createUserRow));
+    updateCounts();
+    filterUsers();
+    renderDialogUserList();
+}
+
+function getProfileById(id) {
+    return profiles.find((profile) => String(profile.id) === String(id));
+}
+
+function syncUserRoles(selectedProfileId) {
+    const options = profiles.map((profile) => {
+        const option = document.createElement("option");
+        option.value = String(profile.id);
+        option.textContent = profile.name;
+        return option;
+    });
+    userRole.replaceChildren(...options);
+    userRole.value = profiles.some((profile) => String(profile.id) === String(selectedProfileId))
+        ? String(selectedProfileId)
+        : (options[0]?.value || "");
 }
 
 function createManagementRecord(id, title, subtitle, actions) {
     const record = document.createElement("div");
     record.className = "management-record";
-    record.dataset.recordId = id;
+    record.dataset.recordId = String(id);
     const details = document.createElement("span");
     details.className = "management-record-details";
     const name = document.createElement("strong");
@@ -153,13 +196,15 @@ function createManagementRecord(id, title, subtitle, actions) {
     details.append(name, description);
     const controls = document.createElement("span");
     controls.className = "management-record-actions";
-    actions.forEach(function (action) {
+    actions.forEach((action) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = action.className;
         button.dataset.action = action.name;
+        button.dataset.requiresPermission = action.permission;
         button.textContent = action.label;
         button.setAttribute("aria-label", `${action.label}: ${title}`);
+        button.disabled = Boolean(action.disabled);
         controls.append(button);
     });
     record.append(details, controls);
@@ -167,18 +212,23 @@ function createManagementRecord(id, title, subtitle, actions) {
 }
 
 function renderDialogUserList() {
-    [...userRows.querySelectorAll("tr")].forEach((row) => {
-        row.dataset.userId ||= String(nextRecordId++);
-    });
-    const records = [...userRows.querySelectorAll("tr")].map(function (row) {
-        const status = row.dataset.status === "pending" ? "Convite pendente" : "Activo";
-        return createManagementRecord(row.dataset.userId, row.dataset.name, `${row.dataset.email} · ${status}`, [
-            { name: "edit", label: "Editar", className: "management-edit-button" },
-            { name: "delete", label: "Eliminar", className: "management-delete-button" }
-        ]);
-    });
+    const records = users.map((user) => createManagementRecord(
+        user.id,
+        user.fullName,
+        `${user.email} · ${user.profileName}`,
+        [
+            { name: "edit", label: "Editar", className: "management-edit-button", permission: "users.manage" },
+            {
+                name: "delete",
+                label: "Eliminar",
+                className: "management-delete-button",
+                permission: "users.manage",
+                disabled: user.id === window.finoraAuth?.user?.id,
+            },
+        ],
+    ));
     dialogUserList.replaceChildren(...records);
-    if (records.length === 0) {
+    if (!records.length) {
         const emptyState = document.createElement("p");
         emptyState.className = "management-empty-state";
         emptyState.textContent = "Ainda não existem utilizadores.";
@@ -187,14 +237,17 @@ function renderDialogUserList() {
 }
 
 function renderDialogProfileList() {
-    const records = getProfiles().map(function (card) {
-        return createManagementRecord(card.dataset.profileId, card.dataset.profile, card.dataset.access, [
-            { name: "edit", label: "Editar", className: "management-edit-button" },
-            { name: "delete", label: "Eliminar", className: "management-delete-button" }
-        ]);
-    });
+    const records = profiles.map((profile) => createManagementRecord(
+        profile.id,
+        profile.name,
+        `${profile.permissions.length} permissões`,
+        [
+            { name: "edit", label: "Editar", className: "management-edit-button", permission: "profiles.manage" },
+            { name: "delete", label: "Eliminar", className: "management-delete-button", permission: "profiles.manage" },
+        ],
+    ));
     dialogProfileList.replaceChildren(...records);
-    if (records.length === 0) {
+    if (!records.length) {
         const emptyState = document.createElement("p");
         emptyState.className = "management-empty-state";
         emptyState.textContent = "Ainda não existem perfis.";
@@ -202,55 +255,251 @@ function renderDialogProfileList() {
     }
 }
 
-function openUserDialog(row) {
-    editingRow = row;
+function openUserDialog(user) {
+    editingUserId = user?.id ?? null;
     userForm.reset();
+    const currentUser = window.finoraAuth.user;
+    const canManageUsers = currentUser.permissions.includes("users.manage");
+    const readOnly = Boolean(user) && !canManageUsers;
     userPassword.type = "password";
+    userPassword.required = !user;
+    userName.readOnly = readOnly;
+    userEmail.readOnly = readOnly;
+    userPassword.disabled = readOnly;
+    userPassword.closest(".invoice-field").hidden = readOnly;
+    document.getElementById("toggleUserPassword").hidden = readOnly;
+    userRole.disabled = readOnly;
+    document.getElementById("manageUserRoles").hidden = readOnly;
+    document.getElementById("saveUser").hidden = readOnly;
+    deleteUserFromDialog.hidden = !user || readOnly || user.id === currentUser.id;
+    userDetailsMeta.hidden = !user;
     document.getElementById("toggleUserPassword").textContent = "Mostrar";
     document.getElementById("toggleUserPassword").setAttribute("aria-label", "Mostrar palavra-passe");
     document.getElementById("toggleUserPassword").setAttribute("aria-pressed", "false");
-    userPassword.required = !row;
-    document.getElementById("userPasswordLabel").textContent = row
-        ? "Alterar palavra-passe (opcional)"
-        : "Palavra-passe";
-    document.getElementById("userPasswordHelp").textContent = row
+    document.getElementById("userPasswordLabel").textContent = user
+        ? "Alterar palavra-passe (opcional)" : "Palavra-passe";
+    document.getElementById("userPasswordHelp").textContent = user
         ? "Deixe em branco para manter a palavra-passe actual; se alterar, use pelo menos 8 caracteres."
-        : "Use pelo menos 8 caracteres. A palavra-passe não será guardada nesta demonstração.";
-    renderDialogUserList();
-    syncUserRoles(row ? row.dataset.role : "");
-    const title = document.getElementById("userDialogTitle");
-    const description = document.getElementById("userDialogDescription");
-    const submitButton = document.getElementById("saveUser");
-
-    if (row) {
-        userName.value = row.dataset.name;
-        userEmail.value = row.dataset.email;
-        userRole.value = row.dataset.role;
-        title.textContent = "Editar utilizador";
-        description.textContent = "Actualize os dados e a função deste utilizador.";
-        submitButton.textContent = "Guardar alterações";
-    } else {
-        title.textContent = "Criar utilizador";
-        description.textContent = "Preencha os dados para adicionar um utilizador à empresa.";
-        submitButton.textContent = "Criar utilizador";
+        : "Use pelo menos 8 caracteres. A palavra-passe é guardada de forma segura.";
+    syncUserRoles(user?.profileId);
+    document.getElementById("userDialogTitle").textContent = readOnly
+        ? "Detalhes do utilizador" : user ? "Editar utilizador" : "Criar utilizador";
+    document.getElementById("userDialogDescription").textContent = readOnly
+        ? "Consulte os dados e a função atribuída a este utilizador."
+        : user ? "Actualize os dados e a função deste utilizador."
+            : "Preencha os dados para adicionar um utilizador à empresa.";
+    document.getElementById("saveUser").textContent = user
+        ? "Guardar alterações" : "Criar utilizador";
+    if (user) {
+        userName.value = user.fullName;
+        userEmail.value = user.email;
+        const formatDate = (value) => value
+            ? new Intl.DateTimeFormat(document.documentElement.lang || "pt-AO", {
+                dateStyle: "medium",
+                timeStyle: "short",
+            }).format(new Date(value))
+            : "—";
+        userDetailStatus.textContent = window.finoraTranslate?.(
+            user.status === "active" ? "Activo" : "Inactivo",
+        ) || (user.status === "active" ? "Activo" : "Inactivo");
+        userDetailCreated.textContent = formatDate(user.createdAt);
+        userDetailActivity.textContent = formatDate(user.lastActivityAt);
     }
-
+    renderDialogUserList();
     userDialog.showModal();
-    if (row) userName.focus();
+    window.finoraAuth.applyPermissions(userDialog);
+    if (user) userName.focus();
 }
 
-userEmail.addEventListener("input", function () {
-    userEmail.setCustomValidity("");
+function createPermissionInput(permission) {
+    const label = document.createElement("label");
+    label.className = "permission-option";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = permission.code;
+    input.name = "permissions";
+    const translatedLabel = permissionLabels[permission.code] || permission.description;
+    const text = document.createElement("span");
+    text.textContent = window.finoraTranslate?.(translatedLabel) || translatedLabel;
+    label.append(input, text);
+    return label;
+}
+
+function renderPermissionGrid(selectedPermissions = []) {
+    const availablePermissions = new Map(
+        permissionCatalog
+            .filter((permission) => permission.code !== "portal.view")
+            .map((permission) => [permission.code, permission]),
+    );
+    const groups = [".view", ".manage"].map((suffix) => {
+        const titleText = suffix === ".view" ? "Permissões de consulta" : "Permissões de gestão";
+        const section = document.createElement("section");
+        section.className = "permission-section";
+        const title = document.createElement("h3");
+        title.textContent = window.finoraTranslate?.(titleText) || titleText;
+        section.append(title);
+        const groupedCodes = new Set();
+        const categories = permissionGroups.map((group) => {
+            const options = group.codes
+                .filter((code) => code.endsWith(suffix))
+                .map((code) => {
+                    const permission = availablePermissions.get(code);
+                    if (!permission) return null;
+                    groupedCodes.add(code);
+                    return createPermissionInput(permission);
+                })
+                .filter(Boolean);
+            if (!options.length) return null;
+            const category = document.createElement("section");
+            category.className = "permission-category";
+            const categoryTitle = document.createElement("h4");
+            categoryTitle.textContent = window.finoraTranslate?.(group.title) || group.title;
+            const optionList = document.createElement("div");
+            optionList.className = "permission-category-options";
+            optionList.append(...options);
+            category.append(categoryTitle, optionList);
+            return category;
+        }).filter(Boolean);
+        const ungrouped = [...availablePermissions.values()]
+            .filter((permission) => permission.code.endsWith(suffix) && !groupedCodes.has(permission.code))
+            .map(createPermissionInput);
+        if (ungrouped.length) {
+            const category = document.createElement("section");
+            category.className = "permission-category";
+            const categoryTitle = document.createElement("h4");
+            const otherPermissions = window.finoraTranslate?.("Outras permissões") || "Outras permissões";
+            categoryTitle.textContent = otherPermissions;
+            const optionList = document.createElement("div");
+            optionList.className = "permission-category-options";
+            optionList.append(...ungrouped);
+            category.append(categoryTitle, optionList);
+            categories.push(category);
+        }
+        section.append(...categories);
+        return section;
+    });
+    const otherPermissions = [...availablePermissions.values()]
+        .filter((permission) => !permission.code.endsWith(".view") && !permission.code.endsWith(".manage"))
+        .map(createPermissionInput);
+    if (otherPermissions.length) {
+        const section = document.createElement("section");
+        section.className = "permission-section";
+        const title = document.createElement("h3");
+        title.textContent = window.finoraTranslate?.("Outras permissões") || "Outras permissões";
+        const options = document.createElement("div");
+        options.className = "permission-category-options";
+        options.append(...otherPermissions);
+        section.append(title, options);
+        groups.push(section);
+    }
+    profilePermissionGrid.replaceChildren(...groups);
+    const selected = new Set(selectedPermissions);
+    const permissionInputs = [...profilePermissionGrid.querySelectorAll('input[name="permissions"]')];
+    permissionInputs.forEach((input) => {
+        input.checked = selected.has(input.value);
+        input.addEventListener("change", updateSelectAllPermissions);
+    });
+    updateSelectAllPermissions();
+}
+
+function updateSelectAllPermissions() {
+    const inputs = [...profilePermissionGrid.querySelectorAll('input[name="permissions"]')];
+    const selectedCount = inputs.filter((input) => input.checked).length;
+    selectAllPermissions.checked = inputs.length > 0 && selectedCount === inputs.length;
+    selectAllPermissions.indeterminate = selectedCount > 0 && selectedCount < inputs.length;
+    selectAllPermissions.setAttribute(
+        "aria-checked",
+        selectAllPermissions.indeterminate ? "mixed" : String(selectAllPermissions.checked),
+    );
+}
+
+selectAllPermissions.addEventListener("change", () => {
+    profilePermissionGrid.querySelectorAll('input[name="permissions"]').forEach((input) => {
+        input.checked = selectAllPermissions.checked;
+    });
+    updateSelectAllPermissions();
 });
 
-document.getElementById("createUserButton").addEventListener("click", function () {
-    openUserDialog(null);
-});
+function openProfileDialog(profile) {
+    editingProfileId = profile?.id ?? null;
+    profileForm.reset();
+    document.getElementById("profileDialogTitle").textContent = profile
+        ? "Editar perfil" : "Criar perfil";
+    document.getElementById("profileDialogDescription").textContent = profile
+        ? "Actualize o nome, a descrição e as permissões deste perfil."
+        : "Defina o nome, a descrição e as permissões deste perfil.";
+    document.getElementById("saveProfile").textContent = profile
+        ? "Guardar alterações" : "Criar perfil";
+    if (profile) {
+        profileName.value = profile.name;
+        profileDescription.value = profile.description;
+    }
+    renderPermissionGrid(profile?.permissions || []);
+    renderDialogProfileList();
+    profileDialog.showModal();
+    if (profile) profileName.focus();
+}
 
-document.getElementById("manageUserRoles").addEventListener("click", function () {
-    openProfileDialog(null);
-});
+function renderProfiles() {
+    const cards = profiles.map((profile) => {
+        const card = document.createElement("article");
+        card.className = "role-card";
+        card.tabIndex = 0;
+        card.dataset.profileId = String(profile.id);
+        card.setAttribute("aria-label", `Editar perfil ${profile.name}`);
+        const icon = document.createElement("span");
+        icon.className = "role-icon role-icon-viewer";
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 1.5" /></svg>';
+        const copy = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = profile.name;
+        const description = document.createElement("p");
+        description.textContent = profile.description;
+        copy.append(title, description);
+        const permissionCount = document.createElement("small");
+        permissionCount.textContent = `${profile.permissions.length} permissões`;
+        const actions = document.createElement("div");
+        actions.className = "profile-actions";
+        const edit = document.createElement("button");
+        edit.className = "profile-edit-button";
+        edit.dataset.requiresPermission = "profiles.manage";
+        edit.type = "button";
+        edit.textContent = "Editar";
+        const remove = document.createElement("button");
+        remove.className = "profile-delete-button";
+        remove.dataset.requiresPermission = "profiles.manage";
+        remove.type = "button";
+        remove.textContent = "Eliminar";
+        actions.append(edit, remove);
+        card.append(icon, copy, permissionCount, actions);
+        return card;
+    });
+    roleGrid.replaceChildren(...cards);
+    syncUserRoles(userRole.value);
+    renderDialogProfileList();
+}
 
+async function loadTeamData() {
+    try {
+        const [usersPayload, profilesPayload, permissionsPayload] = await Promise.all([
+            window.finoraApi.request("/users"),
+            window.finoraApi.request("/profiles"),
+            window.finoraApi.request("/permissions"),
+        ]);
+        users = usersPayload.data;
+        profiles = profilesPayload.data;
+        permissionCatalog = permissionsPayload.data;
+        renderProfiles();
+        renderUsers();
+    } catch (error) {
+        showToast(error.message);
+    }
+}
+
+userEmail.addEventListener("input", () => userEmail.setCustomValidity(""));
+profileName.addEventListener("input", () => profileName.setCustomValidity(""));
+document.getElementById("createUserButton").addEventListener("click", () => openUserDialog(null));
+document.getElementById("manageUserRoles").addEventListener("click", () => openProfileDialog(null));
 document.getElementById("toggleUserPassword").addEventListener("click", function (event) {
     const button = event.currentTarget;
     const isVisible = userPassword.type === "text";
@@ -259,367 +508,208 @@ document.getElementById("toggleUserPassword").addEventListener("click", function
     button.setAttribute("aria-label", isVisible ? "Mostrar palavra-passe" : "Ocultar palavra-passe");
     button.setAttribute("aria-pressed", String(!isVisible));
 });
-
-document.getElementById("newUserInDialog").addEventListener("click", function () {
-    openUserDialog(null);
-});
-
-dialogUserList.addEventListener("click", function (event) {
-    const action = event.target.closest("[data-action]");
-    if (!action) return;
-    const record = userRows.querySelector(`tr[data-user-id="${action.closest(".management-record").dataset.recordId}"]`);
-    if (!record) return;
-
-    if (action.dataset.action === "edit") {
-        openUserDialog(record);
-        return;
-    }
-
-    deletingRecord = { type: "user", record };
-    document.getElementById("deleteRecordTitle").textContent = "Eliminar utilizador?";
-    document.getElementById("deleteRecordDescription").textContent =
-        `O utilizador "${record.dataset.name}" será removido da empresa.`;
-    document.getElementById("confirmDeleteRecord").textContent = "Eliminar utilizador";
-    deleteRecordDialog.showModal();
-});
-
-document.getElementById("closeUserDialog").addEventListener("click", function () {
+document.getElementById("newUserInDialog").addEventListener("click", () => openUserDialog(null));
+deleteUserFromDialog.addEventListener("click", () => {
+    const user = users.find((record) => record.id === editingUserId);
+    if (!user || user.id === window.finoraAuth.user.id) return;
     userDialog.close();
+    requestDelete("user", user);
 });
-
-document.getElementById("cancelUserDialog").addEventListener("click", function () {
-    userDialog.close();
+document.getElementById("closeUserDialog").addEventListener("click", () => userDialog.close());
+document.getElementById("cancelUserDialog").addEventListener("click", () => userDialog.close());
+userDialog.addEventListener("click", (event) => {
+    if (event.target === userDialog) userDialog.close();
 });
-
-userDialog.addEventListener("click", function (event) {
-    if (event.target === userDialog) {
-        userDialog.close();
-    }
-});
-
-userDialog.addEventListener("close", function () {
+userDialog.addEventListener("close", () => {
     userPassword.value = "";
     userPassword.type = "password";
-    document.getElementById("toggleUserPassword").textContent = "Mostrar";
-    document.getElementById("toggleUserPassword").setAttribute("aria-label", "Mostrar palavra-passe");
-    document.getElementById("toggleUserPassword").setAttribute("aria-pressed", "false");
 });
 
-userForm.addEventListener("submit", function (event) {
+userForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const name = userName.value.trim();
-    const email = userEmail.value.trim();
-    const role = userRole.value;
-    const isChangingPassword = userPassword.value.length > 0;
-    const duplicateEmail = [...userRows.querySelectorAll("tr")].some(function (row) {
-        return row !== editingRow && row.dataset.email.toLocaleLowerCase() === email.toLocaleLowerCase();
-    });
-
+    if (!window.finoraAuth.user.permissions.includes("users.manage")) return;
+    const request = {
+        fullName: userName.value.trim(),
+        email: userEmail.value.trim(),
+        password: userPassword.value || null,
+        profileId: Number(userRole.value),
+    };
+    const duplicateEmail = users.some((user) =>
+        user.id !== editingUserId && user.email.toLocaleLowerCase() === request.email.toLocaleLowerCase(),
+    );
     if (duplicateEmail) {
-        userEmail.setCustomValidity("Este e-mail já tem acesso ou um convite pendente.");
+        userEmail.setCustomValidity(window.finoraTranslate("Este e-mail já tem acesso ou um convite pendente."));
         userEmail.reportValidity();
         return;
     }
-
-    if (editingRow) {
-        updateRow(editingRow, name, email, role);
-        showToast(isChangingPassword
-            ? "Dados actualizados; a palavra-passe não foi guardada. Ligue um serviço seguro de autenticação para alterá-la."
-            : "Os dados do utilizador foram actualizados nesta demonstração.");
-    } else {
-        userRows.prepend(createPendingRow(name, email, role));
-        showToast("Utilizador criado nesta demonstração; a palavra-passe não foi guardada num serviço seguro.");
-    }
-
-    userDialog.close();
-    updateCounts();
-    filterUsers();
-    renderDialogUserList();
-});
-
-function openProfileDialog(card) {
-    editingProfile = card;
-    profileForm.reset();
-    renderDialogProfileList();
-    document.getElementById("profileDialogTitle").textContent = card ? "Editar perfil" : "Criar perfil";
-    document.getElementById("profileDialogDescription").textContent = card
-        ? "Actualize o nome, a descrição e o nível de acesso deste perfil."
-        : "Defina um perfil e os módulos a que terá acesso.";
-    document.getElementById("saveProfile").textContent = card ? "Guardar alterações" : "Criar perfil";
-    if (card) {
-        profileName.value = card.dataset.profile;
-        profileDescription.value = card.dataset.description;
-        profileAccess.value = card.dataset.access;
-    }
-    profileDialog.showModal();
-    if (card) profileName.focus();
-}
-
-function createProfileCard(name, description, access) {
-    const card = document.createElement("article");
-    card.className = "role-card";
-    card.tabIndex = 0;
-    card.setAttribute("aria-label", `Editar perfil ${name}`);
-    card.dataset.profileId = String(nextRecordId++);
-    card.dataset.profile = name;
-    card.dataset.description = description;
-    card.dataset.access = access;
-
-    const icon = document.createElement("span");
-    icon.className = "role-icon role-icon-viewer";
-    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 1.5" /></svg>';
-    const copy = document.createElement("div");
-    const title = document.createElement("h3");
-    title.textContent = name;
-    const summary = document.createElement("p");
-    summary.textContent = description;
-    copy.append(title, summary);
-
-    const accessLabel = document.createElement("small");
-    accessLabel.textContent = access;
-    const actions = document.createElement("div");
-    actions.className = "profile-actions";
-    const editButton = document.createElement("button");
-    editButton.className = "profile-edit-button";
-    editButton.type = "button";
-    editButton.textContent = "Editar";
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "profile-delete-button";
-    deleteButton.type = "button";
-    deleteButton.textContent = "Eliminar";
-    actions.append(editButton, deleteButton);
-    card.append(icon, copy, accessLabel, actions);
-    return card;
-}
-
-document.getElementById("createProfileButton").addEventListener("click", function () {
-    openProfileDialog(null);
-});
-
-document.getElementById("newProfileInDialog").addEventListener("click", function () {
-    openProfileDialog(null);
-});
-
-dialogProfileList.addEventListener("click", function (event) {
-    const action = event.target.closest("[data-action]");
-    if (!action) return;
-    const record = getProfiles().find(function (card) {
-        return card.dataset.profileId === action.closest(".management-record").dataset.recordId;
-    });
-    if (!record) return;
-
-    if (action.dataset.action === "edit") {
-        openProfileDialog(record);
-    } else {
-        requestProfileDelete(record);
+    try {
+        const response = await window.finoraApi.request(
+            editingUserId ? `/users/${editingUserId}` : "/users",
+            { method: editingUserId ? "PUT" : "POST", body: JSON.stringify(request) },
+        );
+        const savedUser = response.data;
+        users = editingUserId
+            ? users.map((user) => user.id === savedUser.id ? savedUser : user)
+            : [savedUser, ...users];
+        userDialog.close();
+        renderUsers();
+        showToast(editingUserId ? "Dados actualizados." : "Utilizador criado.");
+    } catch (error) {
+        showToast(error.message);
     }
 });
 
-document.getElementById("closeProfileDialog").addEventListener("click", function () {
-    profileDialog.close();
-});
-
-document.getElementById("cancelProfileDialog").addEventListener("click", function () {
-    profileDialog.close();
-});
-
-profileName.addEventListener("input", function () {
-    profileName.setCustomValidity("");
-});
-
-profileDialog.addEventListener("click", function (event) {
+document.getElementById("createProfileButton").addEventListener("click", () => openProfileDialog(null));
+document.getElementById("newProfileInDialog").addEventListener("click", () => openProfileDialog(null));
+document.getElementById("closeProfileDialog").addEventListener("click", () => profileDialog.close());
+document.getElementById("cancelProfileDialog").addEventListener("click", () => profileDialog.close());
+profileDialog.addEventListener("click", (event) => {
     if (event.target === profileDialog) profileDialog.close();
 });
 
-profileForm.addEventListener("submit", function (event) {
+profileForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const name = profileName.value.trim();
-    const description = profileDescription.value.trim();
-    const access = profileAccess.value;
-    const duplicateName = getProfiles().some(function (card) {
-        return card !== editingProfile && card.dataset.profile.toLocaleLowerCase() === name.toLocaleLowerCase();
-    });
-
+    const permissionCodes = [...profilePermissionGrid.querySelectorAll("input:checked")]
+        .map((input) => input.value);
+    const request = {
+        name: profileName.value.trim(),
+        description: profileDescription.value.trim(),
+        permissions: permissionCodes,
+    };
+    const duplicateName = profiles.some((profile) =>
+        profile.id !== editingProfileId && profile.name.toLocaleLowerCase() === request.name.toLocaleLowerCase(),
+    );
     if (duplicateName) {
-        profileName.setCustomValidity("Já existe um perfil com este nome.");
+        profileName.setCustomValidity(window.finoraTranslate("Já existe um perfil com este nome."));
         profileName.reportValidity();
         return;
     }
-
-    profileName.setCustomValidity("");
-    let selectedRole = userRole.value;
-    if (editingProfile) {
-        const previousName = editingProfile.dataset.profile;
-        editingProfile.dataset.profile = name;
-        editingProfile.dataset.description = description;
-        editingProfile.dataset.access = access;
-        editingProfile.querySelector("h3").textContent = name;
-        editingProfile.querySelector("p").textContent = description;
-        editingProfile.querySelector("small").textContent = access;
-
-        if (previousName !== name) {
-            userRows.querySelectorAll("tr").forEach(function (row) {
-                if (row.dataset.role === previousName) {
-                    updateRow(row, row.dataset.name, row.dataset.email, name);
-                }
-            });
-            if (selectedRole === previousName) selectedRole = name;
-        }
-        showToast("Perfil actualizado nesta demonstração.");
-    } else {
-        roleGrid.append(createProfileCard(name, description, access));
-        showToast("Perfil criado nesta demonstração.");
+    try {
+        const response = await window.finoraApi.request(
+            editingProfileId ? `/profiles/${editingProfileId}` : "/profiles",
+            { method: editingProfileId ? "PUT" : "POST", body: JSON.stringify(request) },
+        );
+        const savedProfile = response.data;
+        profiles = editingProfileId
+            ? profiles.map((profile) => profile.id === savedProfile.id ? savedProfile : profile)
+            : [...profiles, savedProfile];
+        profileDialog.close();
+        renderProfiles();
+        renderUsers();
+        showToast(editingProfileId ? "Perfil actualizado." : "Perfil creado.");
+    } catch (error) {
+        showToast(error.message);
     }
-
-    syncUserRoles(selectedRole);
-    renderDialogProfileList();
-    profileDialog.close();
 });
 
-function requestProfileDelete(card) {
-    const assignedUsers = [...userRows.querySelectorAll("tr")]
-        .filter((row) => row.dataset.role === card.dataset.profile);
-    deletingRecord = { type: "profile", record: card };
-    const remainingProfiles = getProfiles().filter((profile) => profile !== card);
-    profileReassignment.replaceChildren(...remainingProfiles.map(function (profile) {
+function requestDelete(type, record) {
+    deletingRecord = { type, record };
+    const isProfile = type === "profile";
+    const assignedUsers = isProfile
+        ? users.filter((user) => user.profileId === record.id)
+        : [];
+    const choices = profiles.filter((profile) => profile.id !== record.id);
+    profileReassignment.replaceChildren(...choices.map((profile) => {
         const option = document.createElement("option");
-        option.value = profile.dataset.profile;
-        option.textContent = profile.dataset.profile;
+        option.value = String(profile.id);
+        option.textContent = profile.name;
         return option;
     }));
-    profileReassignmentField.hidden = assignedUsers.length === 0;
-    profileReassignment.required = assignedUsers.length > 0;
-    document.getElementById("deleteRecordTitle").textContent = "Eliminar perfil?";
-    document.getElementById("deleteRecordDescription").textContent = assignedUsers.length > 0
-        ? `${assignedUsers.length} utilizador(es) usam "${card.dataset.profile}". Escolha outro perfil para reatribuir antes de eliminar.`
-        : `O perfil "${card.dataset.profile}" será removido permanentemente.`;
-    document.getElementById("confirmDeleteRecord").textContent = "Eliminar perfil";
+    profileReassignmentField.hidden = !isProfile || assignedUsers.length === 0;
+    profileReassignment.required = isProfile && assignedUsers.length > 0;
+    document.getElementById("deleteRecordTitle").textContent = isProfile
+        ? "Eliminar perfil?" : "Eliminar utilizador?";
+    document.getElementById("deleteRecordDescription").textContent = isProfile
+        ? `${assignedUsers.length} utilizador(es) usam "${record.name}".`
+        : `O utilizador "${record.fullName}" será removido da empresa.`;
+    document.getElementById("confirmDeleteRecord").textContent = isProfile
+        ? "Eliminar perfil" : "Eliminar utilizador";
     deleteRecordDialog.showModal();
 }
 
-roleGrid.addEventListener("click", function (event) {
+roleGrid.addEventListener("click", (event) => {
     const card = event.target.closest(".role-card");
     if (!card) return;
-
-    if (event.target.closest(".profile-edit-button")) {
-        openProfileDialog(card);
-        return;
-    }
-
-    if (event.target.closest(".profile-delete-button")) {
-        requestProfileDelete(card);
-        return;
-    }
-
-    if (!event.target.closest("button")) openProfileDialog(card);
+    const profile = getProfileById(card.dataset.profileId);
+    if (!profile) return;
+    if (event.target.closest(".profile-delete-button")) requestDelete("profile", profile);
+    else openProfileDialog(profile);
 });
-
-roleGrid.querySelectorAll(".role-card").forEach(function (card) {
-    card.tabIndex = 0;
-    card.setAttribute("aria-label", `Editar perfil ${card.dataset.profile}`);
-});
-
-roleGrid.addEventListener("keydown", function (event) {
+roleGrid.addEventListener("keydown", (event) => {
     const card = event.target.closest(".role-card");
-    if (!card || card !== event.target) return;
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    openProfileDialog(card);
+    if (card && card === event.target && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        openProfileDialog(getProfileById(card.dataset.profileId));
+    }
 });
 
-document.getElementById("confirmDeleteRecord").addEventListener("click", function () {
+dialogUserList.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]");
+    if (!action) return;
+    const user = users.find((record) =>
+        String(record.id) === action.closest(".management-record").dataset.recordId,
+    );
+    if (!user) return;
+    if (action.dataset.action === "edit") openUserDialog(user);
+    else if (user.id !== window.finoraAuth?.user?.id) requestDelete("user", user);
+});
+
+dialogProfileList.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]");
+    if (!action) return;
+    const profile = getProfileById(action.closest(".management-record").dataset.recordId);
+    if (!profile) return;
+    if (action.dataset.action === "edit") openProfileDialog(profile);
+    else requestDelete("profile", profile);
+});
+
+document.getElementById("confirmDeleteRecord").addEventListener("click", async function () {
     if (!deletingRecord) return;
     const { type, record } = deletingRecord;
-    if (type === "profile") {
-        const deletedName = record.dataset.profile;
-        const assignedUsers = [...userRows.querySelectorAll("tr")]
-            .filter((row) => row.dataset.role === deletedName);
-        const replacementRole = profileReassignment.value;
-        if (assignedUsers.length > 0 && !replacementRole) {
-            showToast("Escolha outro perfil para os utilizadores antes de eliminar este perfil.");
-            return;
-        }
-        assignedUsers.forEach(function (row) {
-            updateRow(row, row.dataset.name, row.dataset.email, replacementRole);
-        });
-        record.remove();
-        if (editingProfile === record) {
-            editingProfile = null;
-            profileForm.reset();
-            document.getElementById("profileDialogTitle").textContent = "Criar perfil";
-            document.getElementById("profileDialogDescription").textContent =
-                "Defina um perfil e os módulos a que terá acesso.";
-            document.getElementById("saveProfile").textContent = "Criar perfil";
-        }
-        const selectedRole = userRole.value === deletedName
-            ? (replacementRole || "")
-            : userRole.value;
-        syncUserRoles(selectedRole);
-        renderDialogProfileList();
-        updateCounts();
-        filterUsers();
-        renderDialogUserList();
-        showToast(assignedUsers.length > 0
-            ? `Perfil "${deletedName}" eliminado; os utilizadores foram reatribuídos a "${replacementRole}".`
-            : `Perfil "${deletedName}" eliminado nesta demonstração.`);
-    } else {
-        const deletedName = record.dataset.name;
-        record.remove();
-        if (editingRow === record) {
-            editingRow = null;
-            userForm.reset();
-            syncUserRoles("");
-            document.getElementById("userDialogTitle").textContent = "Criar utilizador";
-            document.getElementById("userDialogDescription").textContent =
-                "Preencha os dados para adicionar um utilizador à empresa.";
-            document.getElementById("saveUser").textContent = "Criar utilizador";
-            userPassword.required = true;
-            document.getElementById("userPasswordLabel").textContent = "Palavra-passe";
-            document.getElementById("userPasswordHelp").textContent =
-                "Use pelo menos 8 caracteres. A palavra-passe não será guardada nesta demonstração.";
-        }
-        updateCounts();
-        filterUsers();
-        renderDialogUserList();
-        showToast(`Utilizador "${deletedName}" eliminado nesta demonstração.`);
+    const query = type === "profile" && profileReassignment.value
+        ? `?replacementProfileId=${encodeURIComponent(profileReassignment.value)}`
+        : "";
+    try {
+        await window.finoraApi.request(
+            `/${type === "profile" ? "profiles" : "users"}/${record.id}${query}`,
+            { method: "DELETE" },
+        );
+        deletingRecord = null;
+        deleteRecordDialog.close();
+        await loadTeamData();
+        showToast("Registo eliminado.");
+    } catch (error) {
+        showToast(error.message);
     }
-    deletingRecord = null;
-    profileReassignmentField.hidden = true;
-    profileReassignment.required = false;
-    deleteRecordDialog.close();
 });
 
-deleteRecordDialog.addEventListener("click", function (event) {
+deleteRecordDialog.addEventListener("click", (event) => {
     if (event.target === deleteRecordDialog) deleteRecordDialog.close();
 });
-
-document.querySelectorAll("[data-user-status]").forEach(function (tab) {
+document.querySelectorAll("[data-user-status]").forEach((tab) => {
     tab.addEventListener("click", function () {
         activeStatus = tab.dataset.userStatus;
-        document.querySelectorAll("[data-user-status]").forEach(function (otherTab) {
-            const isSelected = otherTab === tab;
-            otherTab.classList.toggle("is-active", isSelected);
-            otherTab.setAttribute("aria-selected", String(isSelected));
+        document.querySelectorAll("[data-user-status]").forEach((otherTab) => {
+            const selected = otherTab === tab;
+            otherTab.classList.toggle("is-active", selected);
+            otherTab.setAttribute("aria-selected", String(selected));
         });
         filterUsers();
     });
 });
-
-userRows.addEventListener("click", function (event) {
-    const editButton = event.target.closest(".user-edit-button");
-    if (editButton) {
-        openUserDialog(editButton.closest("tr"));
-        return;
-    }
-    const identity = event.target.closest(".client-cell");
-    if (identity) openUserDialog(identity.closest("tr"));
+userRows.addEventListener("click", (event) => {
+    const row = event.target.closest("tr[data-user-id]");
+    if (!row) return;
+    const user = users.find((record) => String(record.id) === row.dataset.userId);
+    if (!user) return;
+    if (event.target.closest(".user-edit-button, .user-details-button")) openUserDialog(user);
 });
-
 userSearch.addEventListener("input", filterUsers);
-globalSearch.addEventListener("input", function () {
+globalSearch.addEventListener("input", () => {
     userSearch.value = globalSearch.value;
     filterUsers();
 });
 
-updateCounts();
-filterUsers();
+window.finoraAuth.ready.then((user) => {
+    if (user) loadTeamData();
+});

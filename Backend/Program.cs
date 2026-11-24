@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Threading.RateLimiting;
+using Finora.Api.Endpoints;
+using Finora.Api.Services;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -8,13 +11,29 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Finora")
     ?? throw new InvalidOperationException("ConnectionStrings:Finora is not configured.");
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
-    ?? ["null", "http://localhost:5500", "http://127.0.0.1:5500"];
+    ?? ["http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:8765", "http://127.0.0.1:8765"];
 
 var allowedOriginSet = new HashSet<string>(allowedOrigins, StringComparer.OrdinalIgnoreCase);
 builder.Services.AddCors(options => options.AddPolicy("FinoraFrontend", policy =>
     policy.SetIsOriginAllowed(origin => allowedOriginSet.Contains(origin))
         .AllowAnyHeader()
-        .AllowAnyMethod()));
+        .AllowAnyMethod()
+        .AllowCredentials()));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
+builder.Services.AddScoped<IAccountService>(_ => new AccountService(connectionString));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument(options =>
 {
@@ -24,6 +43,7 @@ builder.Services.AddOpenApiDocument(options =>
 
 var app = builder.Build();
 app.UseCors("FinoraFrontend");
+app.UseRateLimiter();
 
 app.UseOpenApi();
 app.UseSwaggerUi();
@@ -47,6 +67,59 @@ app.MapGet("/", () => Results.Ok(new
 
 var api = app.MapGroup("/api/v1");
 
+api.AddEndpointFilter(async (context, next) =>
+{
+    var httpContext = context.HttpContext;
+    var path = httpContext.Request.Path.Value ?? "";
+    var method = httpContext.Request.Method;
+    if ((path == "/api/v1/auth/bootstrap/status" && method == "GET")
+        || (path == "/api/v1/auth/bootstrap" && method == "POST")
+        || (path == "/api/v1/auth/login" && method == "POST")
+        || (path == "/api/v1/auth/me" && method == "GET")
+        || path is "/api/v1/health" or "/api/v1/health/ready")
+        return await next(context);
+
+    var accountService = httpContext.RequestServices.GetRequiredService<IAccountService>();
+    var user = await accountService.GetSessionAsync(
+        AccountEndpoints.GetSessionToken(httpContext), httpContext.RequestAborted);
+    if (user is null)
+        return Results.Unauthorized();
+
+    httpContext.Items["Finora.AuthenticatedUser"] = user;
+    var isLogout = path == "/api/v1/auth/logout" && method == "POST";
+    if (user.ClientId is not null
+        && !path.StartsWith("/api/v1/portal", StringComparison.Ordinal)
+        && !isLogout)
+        return Results.Forbid();
+    if (user.ClientId is null && path.StartsWith("/api/v1/portal", StringComparison.Ordinal))
+        return Results.Forbid();
+
+    var requiredPermission = isLogout ? null : GetRequiredPermission(method, path);
+    if (!isLogout && requiredPermission is null)
+        return Results.Forbid();
+    if (requiredPermission is not null)
+    {
+        var grantedPermissions = user.Permissions.ToHashSet(StringComparer.Ordinal);
+        var hasPermission = requiredPermission.Split('|')
+            .Any(permission => grantedPermissions.Contains(permission)
+                || (permission.EndsWith(".view", StringComparison.Ordinal)
+                    && grantedPermissions.Contains(permission[..^5] + ".manage")));
+        if (!hasPermission)
+            return Results.Json(
+                new { error = new { code = "forbidden", message = "Your account is not permitted to access this resource." } },
+                statusCode: StatusCodes.Status403Forbidden);
+    }
+
+    if (httpContext.Request.Method is not ("GET" or "HEAD" or "OPTIONS")
+        && (!httpContext.Request.Headers.TryGetValue("X-Finora-Request", out var requestMarker)
+            || requestMarker != "1"))
+        return Results.Json(
+            new { error = new { code = "csrf_validation_failed", message = "The request could not be verified." } },
+            statusCode: StatusCodes.Status403Forbidden);
+
+    return await next(context);
+});
+
 api.MapGet("/health", () => Results.Ok(new { status = "ok", service = "finora-api" }));
 
 api.MapGet("/health/ready", async (ILogger<Program> logger) =>
@@ -68,14 +141,19 @@ api.MapGet("/health/ready", async (ILogger<Program> logger) =>
     }
 });
 
-api.MapGet("/companies", async () =>
+api.MapAccountEndpoints();
+
+api.MapGet("/companies", async (HttpContext httpContext) =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
     await using var command = new NpgsqlCommand("""
         SELECT company_id, name, tax_number, email, phone, created_at
         FROM companies
+        WHERE company_id = @companyId
         ORDER BY name;
         """, connection);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     await using var reader = await command.ExecuteReaderAsync();
     var companies = new List<CompanyResponse>();
     while (await reader.ReadAsync())
@@ -118,14 +196,17 @@ api.MapPost("/companies", async Task<IResult> (CompanyInput input) =>
     return Results.Json(new { data = company }, statusCode: StatusCodes.Status201Created);
 });
 
-api.MapGet("/clients", async () =>
+api.MapGet("/clients", async (HttpContext httpContext) =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
     await using var command = new NpgsqlCommand("""
         SELECT client_id, name, email, phone, tax_number, created_at
         FROM clients
+        WHERE company_id = @companyId
         ORDER BY name;
         """, connection);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     await using var reader = await command.ExecuteReaderAsync();
     var clients = new List<ClientResponse>();
     while (await reader.ReadAsync())
@@ -137,7 +218,7 @@ api.MapGet("/clients", async () =>
     return Results.Ok(new { data = clients });
 });
 
-api.MapPost("/clients", async Task<IResult> (ClientInput input) =>
+api.MapPost("/clients", async Task<IResult> (ClientInput input, HttpContext httpContext) =>
 {
     if (!RequiredText(input.Name, 200, out var name))
         return Invalid("name", "name is required and must be 200 characters or fewer.");
@@ -148,10 +229,12 @@ api.MapPost("/clients", async Task<IResult> (ClientInput input) =>
 
     await using var connection = await OpenConnectionAsync(connectionString);
     await using var command = new NpgsqlCommand("""
-        INSERT INTO clients (name, email, phone, tax_number)
-        VALUES (@name, @email, @phone, @taxNumber)
+        INSERT INTO clients (company_id, name, email, phone, tax_number)
+        VALUES (@companyId, @name, @email, @phone, @taxNumber)
         RETURNING client_id, name, email, phone, tax_number, created_at;
         """, connection);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     command.Parameters.AddWithValue("name", name);
     AddNullable(command, "email", NpgsqlDbType.Varchar, input.Email?.Trim());
     AddNullable(command, "phone", NpgsqlDbType.Varchar, phone);
@@ -164,14 +247,17 @@ api.MapPost("/clients", async Task<IResult> (ClientInput input) =>
     return Results.Json(new { data = client }, statusCode: StatusCodes.Status201Created);
 });
 
-api.MapGet("/products", async () =>
+api.MapGet("/products", async (HttpContext httpContext) =>
 {
     await using var connection = await OpenConnectionAsync(connectionString);
     await using var command = new NpgsqlCommand("""
         SELECT product_id, name, description, unit_price, currency, is_active, created_at
         FROM products
+        WHERE company_id = @companyId
         ORDER BY name;
         """, connection);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     await using var reader = await command.ExecuteReaderAsync();
     var products = new List<ProductResponse>();
     while (await reader.ReadAsync())
@@ -184,7 +270,7 @@ api.MapGet("/products", async () =>
     return Results.Ok(new { data = products });
 });
 
-api.MapPost("/products", async Task<IResult> (ProductInput input) =>
+api.MapPost("/products", async Task<IResult> (ProductInput input, HttpContext httpContext) =>
 {
     if (!RequiredText(input.Name, 200, out var name))
         return Invalid("name", "name is required and must be 200 characters or fewer.");
@@ -197,10 +283,12 @@ api.MapPost("/products", async Task<IResult> (ProductInput input) =>
 
     await using var connection = await OpenConnectionAsync(connectionString);
     await using var command = new NpgsqlCommand("""
-        INSERT INTO products (name, description, unit_price, currency, is_active)
-        VALUES (@name, @description, @unitPrice, @currency, @isActive)
+        INSERT INTO products (company_id, name, description, unit_price, currency, is_active)
+        VALUES (@companyId, @name, @description, @unitPrice, @currency, @isActive)
         RETURNING product_id, name, description, unit_price, currency, is_active, created_at;
         """, connection);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     command.Parameters.AddWithValue("name", name);
     AddNullable(command, "description", NpgsqlDbType.Varchar, description);
     command.Parameters.AddWithValue("unitPrice", RoundMoney(input.UnitPrice.Value));
@@ -217,7 +305,7 @@ api.MapPost("/products", async Task<IResult> (ProductInput input) =>
     return Results.Json(new { data = product }, statusCode: StatusCodes.Status201Created);
 });
 
-api.MapGet("/invoices", async (HttpRequest request) =>
+api.MapGet("/invoices", async (HttpRequest request, HttpContext httpContext) =>
 {
     var takeText = request.Query["take"].FirstOrDefault();
     var take = string.IsNullOrWhiteSpace(takeText) ? 100 : int.TryParse(takeText, out var parsedTake)
@@ -239,11 +327,14 @@ api.MapGet("/invoices", async (HttpRequest request) =>
         FROM invoices AS i
         INNER JOIN clients AS cl ON cl.client_id = i.client_id
         LEFT JOIN companies AS co ON co.company_id = i.company_id
-        WHERE @status IS NULL OR i.status = @status
+        WHERE i.company_id = @companyId
+          AND (@status IS NULL OR i.status = @status)
         ORDER BY i.issue_date DESC, i.invoice_id DESC
         LIMIT @take;
         """, connection);
     command.Parameters.AddWithValue("take", take);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     AddNullable(command, "status", NpgsqlDbType.Varchar, status);
     await using var reader = await command.ExecuteReaderAsync();
     var invoices = new List<InvoiceResponse>();
@@ -252,7 +343,7 @@ api.MapGet("/invoices", async (HttpRequest request) =>
     return Results.Ok(new { data = invoices });
 });
 
-api.MapGet("/invoices/{id:int}", async Task<IResult> (int id) =>
+api.MapGet("/invoices/{id:int}", async Task<IResult> (int id, HttpContext httpContext) =>
 {
     if (id < 1) return Invalid("id", "id must be a positive integer.");
     await using var connection = await OpenConnectionAsync(connectionString);
@@ -263,9 +354,11 @@ api.MapGet("/invoices/{id:int}", async Task<IResult> (int id) =>
         FROM invoices AS i
         INNER JOIN clients AS cl ON cl.client_id = i.client_id
         LEFT JOIN companies AS co ON co.company_id = i.company_id
-        WHERE i.invoice_id = @id;
+        WHERE i.invoice_id = @id AND i.company_id = @companyId;
         """, connection);
     command.Parameters.AddWithValue("id", id);
+    command.Parameters.AddWithValue(
+        "companyId", AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId);
     await using var reader = await command.ExecuteReaderAsync();
     if (!await reader.ReadAsync())
         return Results.NotFound(new { error = new { code = "invoice_not_found", message = "Invoice not found." } });
@@ -292,7 +385,7 @@ api.MapGet("/invoices/{id:int}", async Task<IResult> (int id) =>
     return Results.Ok(new { data = invoice with { Items = items } });
 });
 
-api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
+api.MapPost("/invoices", async Task<IResult> (InvoiceInput input, HttpContext httpContext) =>
 {
     if (!RequiredText(input.InvoiceNumber, 50, out var invoiceNumber))
         return Invalid("invoiceNumber", "invoiceNumber is required and must be 50 characters or fewer.");
@@ -333,6 +426,36 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
     var total = RoundMoney(subtotal + tax - discount);
 
     await using var connection = await OpenConnectionAsync(connectionString);
+    var companyId = AccountEndpoints.GetAuthenticatedUser(httpContext).CompanyId;
+    await using (var ownershipCommand = new NpgsqlCommand("""
+        SELECT EXISTS (
+            SELECT 1 FROM clients
+            WHERE client_id = @clientId AND company_id = @companyId
+        );
+        """, connection))
+    {
+        ownershipCommand.Parameters.AddWithValue("clientId", input.ClientId);
+        ownershipCommand.Parameters.AddWithValue("companyId", companyId);
+        if (!(bool)(await ownershipCommand.ExecuteScalarAsync())!)
+            return Invalid("clientId", "clientId must belong to the authenticated company.");
+    }
+
+    var productIds = items.Where(item => item.ProductId is not null)
+        .Select(item => item.ProductId!.Value).Distinct().ToArray();
+    if (productIds.Length > 0)
+    {
+        await using var productOwnershipCommand = new NpgsqlCommand("""
+            SELECT count(DISTINCT product_id)
+            FROM products
+            WHERE company_id = @companyId AND product_id = ANY(@productIds);
+            """, connection);
+        productOwnershipCommand.Parameters.AddWithValue("companyId", companyId);
+        productOwnershipCommand.Parameters.AddWithValue("productIds", productIds);
+        var ownedProductCount = (long)(await productOwnershipCommand.ExecuteScalarAsync())!;
+        if (ownedProductCount != productIds.Length)
+            return Invalid("items", "Every referenced product must belong to the authenticated company.");
+    }
+
     await using var transaction = await connection.BeginTransactionAsync();
     try
     {
@@ -347,10 +470,7 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input) =>
                       status, currency, subtotal, tax_rate, discount, total, created_at;
             """, connection, transaction);
         command.Parameters.AddWithValue("invoiceNumber", invoiceNumber);
-        command.Parameters.Add(new NpgsqlParameter("companyId", NpgsqlDbType.Integer)
-        {
-            Value = input.CompanyId is null ? DBNull.Value : input.CompanyId.Value
-        });
+        command.Parameters.AddWithValue("companyId", companyId);
         command.Parameters.AddWithValue("clientId", input.ClientId);
         command.Parameters.AddWithValue("issueDate", issueDate);
         command.Parameters.AddWithValue("dueDate", dueDate);
@@ -429,6 +549,32 @@ static async Task<NpgsqlConnection> OpenConnectionAsync(string connectionString)
 
 static string? GetDatabaseName(string connectionString) =>
     new NpgsqlConnectionStringBuilder(connectionString).Database;
+
+static string? GetRequiredPermission(string method, string path)
+{
+    var isRead = method is "GET" or "HEAD";
+    var action = isRead ? "view" : "manage";
+    if (path.StartsWith("/api/v1/portal", StringComparison.Ordinal))
+        return "portal.view";
+    if (path.StartsWith("/api/v1/client-users/clients", StringComparison.Ordinal))
+        return "client_users.manage";
+    if (path.StartsWith("/api/v1/client-users", StringComparison.Ordinal))
+        return $"client_users.{action}";
+    if (path.StartsWith("/api/v1/users", StringComparison.Ordinal))
+        return $"users.{action}";
+    if (path.StartsWith("/api/v1/profiles", StringComparison.Ordinal)
+        || path.StartsWith("/api/v1/permissions", StringComparison.Ordinal))
+        return isRead ? "users.view|profiles.manage" : "profiles.manage";
+    if (path.StartsWith("/api/v1/companies", StringComparison.Ordinal))
+        return $"companies.{action}";
+    if (path.StartsWith("/api/v1/clients", StringComparison.Ordinal))
+        return $"clients.{action}";
+    if (path.StartsWith("/api/v1/products", StringComparison.Ordinal))
+        return $"products.{action}";
+    if (path.StartsWith("/api/v1/invoices", StringComparison.Ordinal))
+        return $"invoices.{action}";
+    return null;
+}
 
 static string? NullableString(NpgsqlDataReader reader, int ordinal) =>
     reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);

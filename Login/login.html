@@ -14,6 +14,7 @@
     />
     <link rel="stylesheet" href="../Login/assets/login.css" />
     <link rel="stylesheet" href="../Assets/app-controls.css" />
+    <script src="../Assets/auth-client.js" defer></script>
     <script src="../Assets/app-controls.js" defer></script>
     <script src="../Login/assets/js/login.js" defer></script>
   </head>
@@ -256,15 +257,47 @@
             </div>
 
             <!--This is for the submission of the form -->
-            <button type="submit" class="login-button">Entrar</button>
+            <button id="loginSubmitButton" type="submit" class="login-button">Entrar</button>
 
             <p
               id="loginMessage"
               class="login-message"
               role="status"
               aria-live="polite"
+              hidden
             ></p>
           </form>
+
+          <button class="setup-first-admin" id="setupFirstAdmin" type="button" hidden>
+            Configurar primeiro administrador
+          </button>
+
+          <dialog class="bootstrap-dialog" id="bootstrapDialog" aria-labelledby="bootstrapTitle">
+            <form id="bootstrapForm">
+              <div class="dialog-heading">
+                <div>
+                  <h2 id="bootstrapTitle">Configuração inicial</h2>
+                  <p>Crie a empresa e a conta do primeiro administrador.</p>
+                  <p class="bootstrap-local-note">Disponível apenas neste computador.</p>
+                </div>
+                <button class="dialog-close" id="closeBootstrapDialog" type="button" aria-label="Fechar janela">×</button>
+              </div>
+              <label>Nome da empresa
+                <input id="setupCompany" name="companyName" maxlength="200" required />
+              </label>
+              <label>Nome completo
+                <input id="setupName" name="fullName" autocomplete="name" maxlength="200" required />
+              </label>
+              <label>E-mail
+                <input id="setupEmail" name="email" type="email" autocomplete="email" required />
+              </label>
+              <label>Palavra-passe (mínimo 8 caracteres)
+                <input id="setupPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              </label>
+              <p id="bootstrapMessage" role="status" aria-live="polite" hidden></p>
+              <button class="login-button" type="submit">Criar administrador</button>
+            </form>
+          </dialog>
 
           <!--Notifications-->
           <div class="access-notice">

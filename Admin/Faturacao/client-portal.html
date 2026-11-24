@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-AO" class="auth-pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal do cliente | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <script src="../../Assets/auth-client.js" defer></script>
+    <script src="assets/js/auth-guard.js" defer></script>
+    <script src="../../Assets/app-controls.js" defer></script>
+    <script src="assets/js/client-portal.js" defer></script>
+  </head>
+  <body>
+    <div class="client-portal-shell">
+      <header class="client-portal-header">
+        <a class="brand" href="../../Index.html" aria-label="Finora">
+          <img class="brand-symbol" src="../../Login/assets/finora-logo.png" alt="" />
+          <img class="brand-wordmark" src="../../Login/assets/finora-wordmark.png" alt="Finora" />
+        </a>
+        <div>
+          <span id="portalUserName"></span>
+          <button class="button button-secondary" id="portalSignOut" type="button">Terminar sessão</button>
+        </div>
+      </header>
+      <main class="page-content client-portal-content">
+        <section class="page-heading">
+          <div><h1 id="portalClientName">Portal do cliente</h1><p id="portalContact"></p></div>
+        </section>
+        <section class="panel client-users-panel" aria-labelledby="portalInvoicesTitle">
+          <div class="client-users-toolbar">
+            <h2 id="portalInvoicesTitle">As minhas facturas</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="users-table">
+              <thead><tr><th>Factura</th><th>Emissão</th><th>Vencimento</th><th>Estado</th><th>Total</th></tr></thead>
+              <tbody id="portalInvoiceRows"></tbody>
+            </table>
+          </div>
+          <p class="client-users-feedback" id="portalFeedback" role="status" aria-live="polite"></p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -67,12 +67,16 @@
     let nodes = [];
     let edges = [];
     let selectedId = null;
+    let selectedIds = new Set();
     let connectingFrom = null;
     let currentTool = "select";
     let zoom = 1;
     let toastTimer;
     let dragState = null;
     let panState = null;
+    let lassoState = null;
+    let spaceState = null;
+    let suppressCanvasClick = false;
 
     function showToast(message) {
         toast.textContent = message;
@@ -200,6 +204,7 @@
             element.style.left = `${node.x}px`;
             element.style.top = `${node.y}px`;
             if (node.id === selectedId) element.classList.add("is-selected");
+            if (selectedIds.has(node.id)) element.classList.add("is-selected");
             if (node.id === connectingFrom) element.classList.add("is-connecting");
             if (node.tested) element.classList.add("is-tested");
 
@@ -245,6 +250,7 @@
         };
         nodes.push(node);
         selectedId = node.id;
+        selectedIds = new Set([node.id]);
         renderNodes();
         updateStatus(`${entry.label} adicionado`);
     }
@@ -257,6 +263,8 @@
             button.setAttribute("aria-pressed", String(button.dataset.tool === tool));
         });
         canvasArea.classList.toggle("is-hand-tool", tool === "hand");
+        canvasArea.classList.toggle("is-space-tool", tool === "space");
+        canvasArea.classList.toggle("is-lasso-tool", tool === "lasso");
         const labels = { select: "Ferramenta de selecção", space: "Ferramenta de espaço", hand: "Ferramenta mão", lasso: "Ferramenta laço", connect: "Ferramenta de ligação global" };
         document.getElementById("activeToolLabel").textContent = labels[tool] || labels.select;
         renderNodes();
@@ -283,6 +291,7 @@
         if (!connectingFrom) {
             connectingFrom = nodeId;
             selectedId = nodeId;
+            selectedIds = new Set([nodeId]);
             updateStatus("Seleccione o elemento de destino");
             renderNodes();
             return;
@@ -359,8 +368,11 @@
             return `<path d="${path}" fill="none" stroke="#6476bf" stroke-width="2" marker-end="url(#arrow)"/>`;
         }).join("");
         const shapes = nodes.map((node) => {
-            const label = (entryByKey.get(node.key)?.label || node.label).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
-            return `<g><rect x="${node.x}" y="${node.y}" width="156" height="58" rx="8" fill="#fff" stroke="#d6dce8"/><text x="${node.x + 12}" y="${node.y + 33}" fill="#344158" font-family="Montserrat, sans-serif" font-size="10">${label}</text></g>`;
+            const sourceLabel = entryByKey.get(node.key)?.label || node.label;
+            const label = (window.finoraTranslate ? window.finoraTranslate(sourceLabel) : sourceLabel)
+                .replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]);
+            const symbol = iconSvg(node.key).replace(/^[\s\S]*?>/, "").replace(/<\/svg>$/, "");
+            return `<g><rect x="${node.x}" y="${node.y}" width="156" height="58" rx="8" fill="#fff" stroke="#d6dce8"/><svg x="${node.x + 8}" y="${node.y + 19}" width="20" height="20" viewBox="0 0 24 24" color="#5368bc">${symbol}</svg><text x="${node.x + 34}" y="${node.y + 33}" fill="#344158" font-family="Montserrat, sans-serif" font-size="10">${label}</text></g>`;
         }).join("");
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#6476bf"/></marker></defs><rect width="100%" height="100%" fill="#fbfcfe"/>${lines}${shapes}</svg>`;
         exportFile("workflow.svg", svg, "image/svg+xml");
@@ -392,6 +404,7 @@
         nodes = diagram.nodes.map((node) => ({ ...node }));
         edges = diagram.edges.map((edge) => ({ ...edge }));
         selectedId = null;
+        selectedIds.clear();
         renderNodes();
     }
 
@@ -428,6 +441,7 @@
             nodes = nodes.filter((item) => item.id !== node.id);
             edges = edges.filter((edge) => edge.from !== node.id && edge.to !== node.id);
             selectedId = null;
+            selectedIds.delete(node.id);
             renderNodes();
             updateStatus("Elemento removido");
             return;
@@ -437,11 +451,12 @@
             return;
         }
         if (action === "connect") {
-            currentTool = "connect";
+            setTool("connect");
             selectForConnection(node.id);
             return;
         }
         selectedId = node.id;
+        selectedIds = new Set([node.id]);
         if (currentTool === "connect") selectForConnection(node.id);
         else renderNodes();
     });
@@ -472,26 +487,104 @@
     });
     nodeLayer.addEventListener("pointercancel", () => { dragState = null; });
 
+    function pointOnStage(event) {
+        const bounds = stage.getBoundingClientRect();
+        return { x: (event.clientX - bounds.left) / zoom, y: (event.clientY - bounds.top) / zoom };
+    }
+
     viewport.addEventListener("pointerdown", (event) => {
-        if (currentTool !== "hand" || event.target.closest(".workflow-node")) return;
-        panState = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
-        viewport.classList.add("is-panning");
-        viewport.setPointerCapture(event.pointerId);
+        if (event.target.closest(".workflow-node")) return;
+        if (currentTool === "hand") {
+            panState = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+            viewport.classList.add("is-panning");
+            viewport.setPointerCapture(event.pointerId);
+        } else if (currentTool === "space") {
+            spaceState = { ...pointOnStage(event), nodes: nodes.map((node) => ({ ...node })), moved: false };
+            viewport.setPointerCapture(event.pointerId);
+        } else if (currentTool === "lasso") {
+            const point = pointOnStage(event);
+            const selection = document.createElement("div");
+            selection.className = "workflow-selection-rectangle";
+            selection.style.left = `${point.x}px`;
+            selection.style.top = `${point.y}px`;
+            stage.append(selection);
+            lassoState = { ...point, selection, moved: false };
+            viewport.setPointerCapture(event.pointerId);
+        }
     });
     viewport.addEventListener("pointermove", (event) => {
-        if (!panState) return;
-        viewport.scrollLeft = panState.left - (event.clientX - panState.x);
-        viewport.scrollTop = panState.top - (event.clientY - panState.y);
+        if (panState) {
+            viewport.scrollLeft = panState.left - (event.clientX - panState.x);
+            viewport.scrollTop = panState.top - (event.clientY - panState.y);
+        } else if (spaceState) {
+            const point = pointOnStage(event);
+            const dx = point.x - spaceState.x;
+            const dy = point.y - spaceState.y;
+            if (Math.abs(dx) + Math.abs(dy) > 4) spaceState.moved = true;
+            if (!spaceState.moved) return;
+            const horizontal = Math.abs(dx) >= Math.abs(dy);
+            nodes.forEach((node, index) => {
+                const original = spaceState.nodes[index];
+                node.x = original.x + (horizontal && original.x >= spaceState.x ? dx : 0);
+                node.y = original.y + (!horizontal && original.y >= spaceState.y ? dy : 0);
+            });
+            renderNodes();
+        } else if (lassoState) {
+            const point = pointOnStage(event);
+            const left = Math.min(lassoState.x, point.x);
+            const top = Math.min(lassoState.y, point.y);
+            const width = Math.abs(point.x - lassoState.x);
+            const height = Math.abs(point.y - lassoState.y);
+            lassoState.selection.style.left = `${left}px`;
+            lassoState.selection.style.top = `${top}px`;
+            lassoState.selection.style.width = `${width}px`;
+            lassoState.selection.style.height = `${height}px`;
+            if (width + height > 4) lassoState.moved = true;
+        }
     });
     const stopPan = () => {
+        if (spaceState) {
+            if (spaceState.moved) {
+                nodes.forEach((node) => {
+                    node.x = Math.max(0, Math.min(1440, node.x));
+                    node.y = Math.max(0, Math.min(940, node.y));
+                });
+                updateStatus("Espaço do diagrama ajustado");
+                suppressCanvasClick = true;
+            }
+            spaceState = null;
+            renderNodes();
+        }
+        if (lassoState) {
+            const selectionBounds = lassoState.selection.getBoundingClientRect();
+            selectedIds = new Set(nodes.filter((node) => {
+                const element = nodeLayer.querySelector(`[data-node-id="${CSS.escape(node.id)}"]`);
+                if (!element) return false;
+                const bounds = element.getBoundingClientRect();
+                return bounds.right >= selectionBounds.left && bounds.left <= selectionBounds.right &&
+                    bounds.bottom >= selectionBounds.top && bounds.top <= selectionBounds.bottom;
+            }).map((node) => node.id));
+            selectedId = selectedIds.values().next().value || null;
+            lassoState.selection.remove();
+            suppressCanvasClick = true;
+            renderNodes();
+            updateStatus(`${selectedIds.size} elemento(s) seleccionado(s)`);
+            lassoState = null;
+        }
+        if (panState) suppressCanvasClick = true;
         panState = null;
         viewport.classList.remove("is-panning");
     };
     viewport.addEventListener("pointerup", stopPan);
     viewport.addEventListener("pointercancel", stopPan);
     viewport.addEventListener("click", (event) => {
-        if (event.target === viewport || event.target === stage) {
+        if (suppressCanvasClick) {
+            suppressCanvasClick = false;
+            return;
+        }
+        if (currentTool === "select" && (event.target === viewport || event.target === stage)) {
             selectedId = null;
+            selectedIds.clear();
             renderNodes();
         }
     });
@@ -570,10 +663,12 @@
         else if (event.key.toLowerCase() === "s") setTool("space");
         else if (event.key === "+" || event.key === "=") changeZoom(0.1);
         else if (event.key === "-") changeZoom(-0.1);
-        else if ((event.key === "Delete" || event.key === "Backspace") && selectedId) {
-            nodes = nodes.filter((node) => node.id !== selectedId);
-            edges = edges.filter((edge) => edge.from !== selectedId && edge.to !== selectedId);
+        else if ((event.key === "Delete" || event.key === "Backspace") && (selectedIds.size || selectedId)) {
+            const ids = selectedIds.size ? selectedIds : new Set([selectedId]);
+            nodes = nodes.filter((node) => !ids.has(node.id));
+            edges = edges.filter((edge) => !ids.has(edge.from) && !ids.has(edge.to));
             selectedId = null;
+            selectedIds.clear();
             renderNodes();
         }
     });

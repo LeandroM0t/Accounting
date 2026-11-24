@@ -25,7 +25,7 @@
     }
 
     function formatDate(value) {
-        return new Intl.DateTimeFormat("pt-AO", {
+        return new Intl.DateTimeFormat(document.documentElement.lang || "pt-AO", {
             dateStyle: "short",
             timeStyle: "short"
         }).format(new Date(value));

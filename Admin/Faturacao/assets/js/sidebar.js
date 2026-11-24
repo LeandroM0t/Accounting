@@ -56,7 +56,7 @@ if (sidebar && dashboardShell) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1m-6 4h1m4 0h1m-4 7v-4h2v4" /></svg>
                 <span>Empresas</span>
               </a>
-              <a class="settings-submenu-link" data-page="utilizadores" href="utilizadores.html">
+              <a class="settings-submenu-link" data-page="utilizadores-clientes" href="utilizadores-clientes.html">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>
                 <span>Utilizadores</span>
               </a>
@@ -100,6 +100,10 @@ if (sidebar && dashboardShell) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="14" width="7" height="6" rx="1" /><path d="M10 7h3a2 2 0 0 1 2 2v5M14 17h-3a2 2 0 0 1-2-2v-5" /></svg>
                 <span>Workflow</span>
               </a>
+              <a class="settings-submenu-link" data-page="utilizadores" href="utilizadores.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>
+                <span>Utilizadores e permissões</span>
+              </a>
             </div>
           </div>
           <a class="nav-link" href="mailto:billing@finora.ao">
@@ -109,7 +113,7 @@ if (sidebar && dashboardShell) {
           <div class="user-profile">
             <span class="avatar">CP</span>
             <span><strong>Carlos Pacavira</strong><small>Administrador</small></span>
-            <button type="button" aria-label="Opções do perfil">···</button>
+            <button type="button" id="signOutButton" aria-label="Terminar sessão" title="Terminar sessão">↪</button>
           </div>
         </div>`;
 
@@ -122,14 +126,14 @@ if (sidebar && dashboardShell) {
 
     const settingsSubmenu = document.getElementById("settingsSubmenu");
     const settingsMenuToggle = document.getElementById("settingsMenuToggle");
-    if (pageName === "workflow") {
+    if (pageName === "workflow" || pageName === "workflow-builder" || pageName === "utilizadores") {
         settingsSubmenu.hidden = false;
         settingsMenuToggle.setAttribute("aria-expanded", "true");
     }
 
     const clientsSubmenu = document.getElementById("clientsSubmenu");
     const clientsMenuToggle = document.getElementById("clientsMenuToggle");
-    if (pageName === "empresas" || pageName === "clientes" || pageName === "utilizadores") {
+    if (pageName === "empresas" || pageName === "clientes" || pageName === "utilizadores-clientes") {
         clientsSubmenu.hidden = false;
         clientsMenuToggle.setAttribute("aria-expanded", "true");
     }
@@ -215,6 +219,28 @@ if (sidebar && dashboardShell) {
     document.getElementById("mobileMenu").addEventListener("click", function (event) {
         const isOpen = sidebar.classList.toggle("is-open");
         event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.getElementById("signOutButton").addEventListener("click", function () {
+        window.finoraAuth.logout().catch((error) => {
+            window.alert(window.finoraTranslate?.(error.message) || error.message);
+        });
+    });
+
+    window.finoraAuth?.ready.then(function (user) {
+        if (!user) return;
+        const name = sidebar.querySelector(".user-profile strong");
+        const role = sidebar.querySelector(".user-profile small");
+        const avatar = sidebar.querySelector(".user-profile .avatar");
+        name.textContent = user.fullName;
+        role.textContent = user.profileName || "Utilizador";
+        avatar.textContent = user.fullName.trim().split(/\s+/).slice(0, 2)
+            .map((part) => part[0] || "").join("").toLocaleUpperCase();
+        window.finoraAuth.applyPermissions(sidebar);
+        document.querySelectorAll(".nav-group, .settings-menu").forEach((group) => {
+            const links = [...group.querySelectorAll("[data-page]")];
+            if (links.length && links.every((link) => link.hidden)) group.hidden = true;
+        });
     });
 }
 })();

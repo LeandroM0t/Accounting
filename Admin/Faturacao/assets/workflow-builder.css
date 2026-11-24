@@ -230,6 +230,14 @@
   background-size: 20px 20px;
 }
 
+.workflow-selection-rectangle {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid #5368bc;
+  background: rgba(83, 104, 188, 0.12);
+  pointer-events: none;
+}
+
 .workflow-connections,
 .workflow-nodes {
   position: absolute;
@@ -309,6 +317,23 @@
   flex-basis: 24px;
   border-radius: 3px;
   transform: rotate(45deg);
+}
+
+.workflow-node[data-shape="gateway"] .workflow-node-icon svg {
+  transform: rotate(-45deg);
+}
+
+.workflow-node[data-kind="intermediate"] .workflow-node-icon,
+.workflow-node[data-kind$="-catch"] .workflow-node-icon,
+.workflow-node[data-kind$="-throw"] .workflow-node-icon,
+.workflow-node[data-kind$="-boundary"] .workflow-node-icon {
+  border-style: double;
+  border-width: 3px;
+}
+
+.workflow-node[data-kind="end"] .workflow-node-icon,
+.workflow-node[data-kind="terminate-end"] .workflow-node-icon {
+  border-width: 3px;
 }
 
 .workflow-node[data-shape="task"] .workflow-node-icon,
@@ -587,6 +612,14 @@
 
 .workflow-canvas-area.is-hand-tool .workflow-stage-viewport.is-panning {
   cursor: grabbing;
+}
+
+.workflow-canvas-area.is-lasso-tool .workflow-stage-viewport {
+  cursor: crosshair;
+}
+
+.workflow-canvas-area.is-space-tool .workflow-stage-viewport {
+  cursor: ew-resize;
 }
 
 @media (max-width: 980px) {

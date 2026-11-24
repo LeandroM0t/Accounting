@@ -1,14 +1,56 @@
-// Here are the Html elements
-
 const loginForm = document.getElementById("loginForm");
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 const loginMessage = document.getElementById("loginMessage");
+const loginSubmitButton = document.getElementById("loginSubmitButton");
+const setupButton = document.getElementById("setupFirstAdmin");
+const bootstrapDialog = document.getElementById("bootstrapDialog");
+const bootstrapForm = document.getElementById("bootstrapForm");
+const bootstrapMessage = document.getElementById("bootstrapMessage");
+
+function showMessage(element, message) {
+    const text = message === "Failed to fetch"
+        ? "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
+        : typeof message === "string" ? message.trim() : "";
+    element.textContent = text ? window.finoraTranslate?.(text) || text : "";
+    element.hidden = !text;
+    element.classList.toggle("is-info", false);
+}
+
+function setButtonLoading(button, isLoading, loadingText) {
+    if (isLoading) {
+        button.dataset.idleText ??= button.textContent;
+        button.textContent = window.finoraTranslate?.(loadingText) || loadingText;
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        return;
+    }
+
+    button.textContent = button.dataset.idleText || button.textContent;
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+}
+
+function redirectAfterLogin(user) {
+    const requestedPage = new URLSearchParams(window.location.search).get("next");
+    if (requestedPage && requestedPage.startsWith("/") && !requestedPage.startsWith("//")) {
+        window.location.assign(requestedPage);
+        return;
+    }
+    window.location.assign(user.clientId ? "../Admin/Faturacao/client-portal.html" : "../Admin/Faturacao/dashboard.html");
+}
+
+async function checkBootstrapAvailability() {
+    const status = await window.finoraApi.request("/auth/bootstrap/status");
+    setupButton.hidden = !status.available;
+}
 
 loginForm.querySelectorAll("input[required]").forEach(function (input) {
     input.addEventListener("invalid", function () {
         input.setCustomValidity(
-            input.validity.valueMissing ? "Preencha esta janela primeiro." : ""
+            input.validity.valueMissing
+                ? (window.finoraTranslate?.("Preencha esta janela primeiro.") || "Preencha esta janela primeiro.")
+                : "",
         );
     });
     input.addEventListener("input", function () {
@@ -16,45 +58,72 @@ loginForm.querySelectorAll("input[required]").forEach(function (input) {
     });
 });
 
-// Show / Hide password
+togglePassword.addEventListener("click", function () {
+    const isVisible = passwordInput.type === "text";
+    passwordInput.type = isVisible ? "password" : "text";
+    togglePassword.classList.toggle("is-visible", !isVisible);
+    togglePassword.setAttribute(
+        "aria-label",
+        isVisible ? "Mostrar palavra-passe" : "Ocultar palavra-passe",
+    );
+});
 
-togglePassword.addEventListener("click", function() {
+loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = passwordInput.value;
+    loginMessage.textContent = "";
+    loginMessage.hidden = true;
+    setButtonLoading(loginSubmitButton, true, "A iniciar sessão…");
 
-    if (passwordInput.type === "password") {
-        passwordInput.type = "text";
-        togglePassword.classList.add("is-visible");
-        togglePassword.setAttribute(
-            "aria-label",
-            "Ocultar palavra-passe"
-        );
-    }
-
-    else {
-        passwordInput.type = "password";
-        togglePassword.classList.remove("is-visible");
-        togglePassword.setAttribute(
-            "aria-label",
-            "Mostrar palavra-passe"
-        );
+    try {
+        const response = await window.finoraApi.request("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+        });
+        redirectAfterLogin(response.user);
+    } catch (error) {
+        showMessage(loginMessage, error.message);
+    } finally {
+        setButtonLoading(loginSubmitButton, false);
     }
 });
 
-// Login form submission
+setupButton.addEventListener("click", function () {
+    bootstrapMessage.textContent = "";
+    bootstrapDialog.showModal();
+});
 
-loginForm.addEventListener("submit", function (event){
+document.getElementById("closeBootstrapDialog").addEventListener("click", function () {
+    bootstrapDialog.close();
+});
 
+bootstrapDialog.addEventListener("click", function (event) {
+    if (event.target === bootstrapDialog) bootstrapDialog.close();
+});
+
+bootstrapForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    const formData = new FormData(bootstrapForm);
+    const request = Object.fromEntries(formData.entries());
+    bootstrapMessage.textContent = "";
+    bootstrapMessage.hidden = true;
+    const submitButton = bootstrapForm.querySelector('button[type="submit"]');
+    setButtonLoading(submitButton, true, "A criar administrador…");
 
-    const email = document.getElementById("email").ariaValueMax.trim();
-    const password = passwordInput.value;
-
-    loginMessage.textContent = "";
-
-    if (email === "" || password === "") {
-        loginMessage.textContent = "Preencha todos os campos.";
-        return;
+    try {
+        const response = await window.finoraApi.request("/auth/bootstrap", {
+            method: "POST",
+            body: JSON.stringify(request),
+        });
+        redirectAfterLogin(response.user);
+    } catch (error) {
+        showMessage(bootstrapMessage, error.message);
+    } finally {
+        setButtonLoading(submitButton, false);
     }
+});
 
-    loginMessage.textContent = "Inerface concluída. A autenticação será configurada no servidor.";
-
+checkBootstrapAvailability().catch((error) => {
+    showMessage(loginMessage, error.message);
 });

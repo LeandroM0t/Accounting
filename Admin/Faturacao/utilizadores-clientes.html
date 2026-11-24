@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-AO" class="auth-pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gira as contas de acesso dos clientes ao portal Finora." />
+    <title>Utilizadores dos clientes | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <script src="../../Assets/auth-client.js" defer></script>
+    <script src="assets/js/auth-guard.js" defer></script>
+    <script src="../../Assets/app-controls.js" defer></script>
+    <script src="assets/js/sidebar.js" defer></script>
+    <script src="assets/js/client-users.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><a href="dashboard.html">Clientes</a><span class="crumb-separator">›</span><strong>Utilizadores</strong></div>
+          <button class="avatar top-avatar" type="button" aria-label="Perfil do utilizador">?</button>
+        </header>
+        <main class="page-content client-users-content">
+          <section class="page-heading">
+            <div>
+              <h1>Utilizadores dos clientes</h1>
+              <p>Crie contas para os clientes consultarem apenas os seus próprios documentos.</p>
+            </div>
+            <button class="button button-primary" id="createClientUserButton" data-requires-permission="client_users.manage" type="button">Criar utilizador</button>
+          </section>
+          <section class="panel client-users-panel" aria-labelledby="clientUsersTitle">
+            <div class="client-users-toolbar">
+              <h2 id="clientUsersTitle">Contas do portal <span class="count-badge" id="clientUsersCount">0</span></h2>
+              <label class="table-search">
+                <span class="visually-hidden">Pesquisar utilizadores</span>
+                <input id="clientUserSearch" type="search" placeholder="Pesquisar por nome, e-mail ou cliente" />
+              </label>
+            </div>
+            <div class="table-scroll">
+              <table class="users-table">
+                <thead><tr><th>Utilizador</th><th>Cliente</th><th>Estado</th><th>Criado em</th><th><span class="visually-hidden">Acções</span></th></tr></thead>
+                <tbody id="clientUserRows"></tbody>
+              </table>
+            </div>
+            <p class="client-users-feedback" id="clientUsersFeedback" role="status" aria-live="polite"></p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="client-user-dialog" id="clientUserDialog" aria-labelledby="clientUserDialogTitle">
+      <form id="clientUserForm">
+        <div class="dialog-heading">
+          <div><h2 id="clientUserDialogTitle">Criar utilizador do cliente</h2><p>A conta terá acesso apenas ao portal e aos documentos do cliente seleccionado.</p></div>
+          <button class="dialog-close" id="closeClientUserDialog" type="button" aria-label="Fechar janela">×</button>
+        </div>
+        <label for="clientUserClient">Cliente</label>
+        <select id="clientUserClient" name="clientId" required></select>
+        <label for="clientUserName">Nome completo</label>
+        <input id="clientUserName" name="fullName" autocomplete="name" maxlength="200" required />
+        <label for="clientUserEmail">E-mail de início de sessão</label>
+        <input id="clientUserEmail" name="email" type="email" autocomplete="email" maxlength="254" required />
+        <label for="clientUserPassword">Palavra-passe (mínimo 8 caracteres)</label>
+        <input id="clientUserPassword" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="client-users-feedback" id="clientUserFormFeedback" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancelClientUserDialog" type="button">Cancelar</button>
+          <button class="button button-primary" id="saveClientUser" type="submit">Criar conta</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

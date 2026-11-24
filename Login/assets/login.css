@@ -617,6 +617,34 @@ a:hover {
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.login-button[aria-busy="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: wait;
+}
+
+.login-button[aria-busy="true"]::before {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    content: "";
+    animation: login-spinner 0.7s linear infinite;
+}
+
+.login-button:disabled {
+    opacity: 0.78;
+}
+
+@keyframes login-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .login-button:hover {
     background: var(--primary-dark-b);
 }
@@ -723,8 +751,91 @@ a:hover {
     color: #b42318
 }
 
+.login-message[hidden],
+.bootstrap-dialog #bootstrapMessage[hidden],
+.setup-first-admin[hidden] {
+    display: none;
+}
+
 .login-message.is-info {
     color: var(--primary-b);
+}
+
+.setup-first-admin {
+    display: block;
+    margin: 18px auto 0;
+    padding: 8px 12px;
+    color: var(--primary-b);
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.bootstrap-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-height: min(90vh, 760px);
+    padding: 24px;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(11, 45, 82, 0.24);
+}
+
+.bootstrap-dialog::backdrop {
+    background: rgba(11, 45, 82, 0.48);
+}
+
+.bootstrap-dialog form {
+    display: grid;
+    gap: 14px;
+}
+
+.bootstrap-dialog .dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.bootstrap-dialog .dialog-heading h2 {
+    margin: 0 0 6px;
+}
+
+.bootstrap-dialog .dialog-heading p {
+    margin: 0;
+}
+
+.bootstrap-dialog .dialog-heading .bootstrap-local-note {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.bootstrap-dialog label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.bootstrap-dialog input {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.bootstrap-dialog .login-button {
+    width: 100%;
+    margin: 0;
+}
+
+.bootstrap-dialog #bootstrapMessage {
+    margin: 0;
+    color: #b42318;
 }
 
 .form-footer {
@@ -733,6 +844,12 @@ a:hover {
     right: 20px;
     bottom: 30px;
     text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-button[aria-busy="true"]::before {
+        animation: none;
+    }
 }
 
 /*Responsive Design*/

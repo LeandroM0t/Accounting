@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-AO">
+<html lang="pt-AO" class="auth-pending">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/dashboard.css" />
     <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <script src="../../Assets/auth-client.js" defer></script>
+    <script src="assets/js/auth-guard.js" defer></script>
     <script src="../../Assets/app-controls.js" defer></script>
     <script src="assets/js/sidebar.js" defer></script>
     <script src="assets/js/utilizadores.js" defer></script>
@@ -103,7 +105,7 @@
               <p>Controle quem tem acesso à sua empresa e o que cada pessoa pode fazer.</p>
             </div>
             <div class="heading-actions">
-              <button class="button button-primary" id="createUserButton" type="button">
+              <button class="button button-primary" id="createUserButton" data-requires-permission="users.manage" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                 Criar utilizador
               </button>
@@ -113,24 +115,24 @@
           <section class="users-metrics" aria-label="Resumo de utilizadores">
             <article class="metric-card">
               <div class="metric-label">Total de utilizadores<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg></div>
-              <strong class="metric-value" id="totalUsers">6</strong>
+              <strong class="metric-value" id="totalUsers">0</strong>
               <p class="metric-note">Com acesso à empresa</p>
             </article>
             <article class="metric-card">
               <div class="metric-label">Utilizadores activos<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="m8 12 2.5 2.5L16 9" /></svg></div>
-              <strong class="metric-value" id="activeUsers">5</strong>
+              <strong class="metric-value" id="activeUsers">0</strong>
               <p class="metric-note">Acesso actualmente activo</p>
             </article>
             <article class="metric-card">
               <div class="metric-label">Convites pendentes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg></div>
-              <strong class="metric-value" id="pendingUsers">1</strong>
+              <strong class="metric-value" id="pendingUsers">0</strong>
               <p class="metric-note">A aguardar aceitação</p>
             </article>
           </section>
 
           <section class="panel invoices-panel users-panel" aria-labelledby="usersPanelTitle">
             <div class="invoices-heading">
-              <div><h2 id="usersPanelTitle">Pessoas com acesso <span class="count-badge" id="usersBadge">6</span></h2></div>
+              <div><h2 id="usersPanelTitle">Pessoas com acesso <span class="count-badge" id="usersBadge">0</span></h2></div>
             </div>
             <div class="invoice-toolbar users-toolbar">
               <div class="invoice-tabs" role="tablist" aria-label="Filtrar utilizadores">
@@ -148,64 +150,21 @@
             <div class="table-scroll">
               <table class="users-table">
                 <thead><tr><th>Utilizador</th><th>Função</th><th>Estado</th><th>Última actividade</th><th><span class="visually-hidden">Acções</span></th></tr></thead>
-                <tbody id="userRows">
-                  <tr data-status="active" data-name="Carlos Pacavira" data-email="carlos@standrews.ao" data-role="Administrador">
-                    <td><span class="client-cell"><i>CP</i><span><strong>Carlos Pacavira</strong><small>carlos@standrews.ao</small></span></span></td><td>Administrador</td><td><span class="status-pill status-paid">Activo</span></td><td>Agora</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                  <tr data-status="active" data-name="Ana Miguel" data-email="ana.miguel@standrews.ao" data-role="Gestora">
-                    <td><span class="client-cell"><i>AM</i><span><strong>Ana Miguel</strong><small>ana.miguel@standrews.ao</small></span></span></td><td>Gestora</td><td><span class="status-pill status-paid">Activo</span></td><td>Hoje, 09:42</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                  <tr data-status="active" data-name="Paulo Manuel" data-email="paulo.manuel@standrews.ao" data-role="Contabilista">
-                    <td><span class="client-cell"><i>PM</i><span><strong>Paulo Manuel</strong><small>paulo.manuel@standrews.ao</small></span></span></td><td>Contabilista</td><td><span class="status-pill status-paid">Activo</span></td><td>Hoje, 08:15</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                  <tr data-status="active" data-name="Marta Fernandes" data-email="marta.fernandes@standrews.ao" data-role="Contabilista">
-                    <td><span class="client-cell"><i>MF</i><span><strong>Marta Fernandes</strong><small>marta.fernandes@standrews.ao</small></span></span></td><td>Contabilista</td><td><span class="status-pill status-paid">Activo</span></td><td>Ontem, 16:28</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                  <tr data-status="active" data-name="João Pedro" data-email="joao.pedro@standrews.ao" data-role="Cliente">
-                    <td><span class="client-cell"><i>JP</i><span><strong>João Pedro</strong><small>joao.pedro@standrews.ao</small></span></span></td>                    <td>Cliente</td><td><span class="status-pill status-paid">Activo</span></td><td>17 Nov, 2026</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                  <tr data-status="pending" data-name="Rita Costa" data-email="rita.costa@standrews.ao" data-role="Contabilista">
-                    <td><span class="client-cell"><i>RC</i><span><strong>Rita Costa</strong><small>rita.costa@standrews.ao</small></span></span></td><td>Contabilista</td><td><span class="status-pill status-pending">Convite pendente</span></td><td>Convite enviado há 2 dias</td><td><button class="user-edit-button" type="button">Editar</button></td>
-                  </tr>
-                </tbody>
+                <tbody id="userRows"></tbody>
               </table>
             </div>
             <div class="table-footer users-table-footer"><span id="usersCount">A mostrar 6 utilizadores</span></div>
           </section>
 
-          <section class="roles-section" aria-labelledby="rolesTitle">
+          <section class="roles-section" aria-labelledby="rolesTitle" data-requires-permission="profiles.manage">
             <div class="roles-heading">
               <div><h2 id="rolesTitle">Perfis de acesso</h2><p>As funções definem as acções disponíveis para cada utilizador.</p></div>
-              <button class="button button-secondary" id="createProfileButton" type="button">
+              <button class="button button-secondary" id="createProfileButton" data-requires-permission="profiles.manage" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                 Criar perfil
               </button>
             </div>
             <div class="role-grid" id="roleGrid">
-              <article class="role-card" data-profile="Administrador" data-description="Acesso total à empresa, incluindo gestão de utilizadores e permissões." data-access="Todos os módulos">
-                <span class="role-icon role-icon-admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-3 7.5-7 10-4-2.5-7-5.5-7-10V6z" /><path d="m9 12 2 2 4-4" /></svg></span>
-                <div><h3>Administrador</h3><p>Acesso total à empresa, incluindo gestão de utilizadores e permissões.</p></div>
-                <small>Todos os módulos</small>
-                <div class="profile-actions"><button class="profile-edit-button" type="button">Editar</button><button class="profile-delete-button" type="button">Eliminar</button></div>
-              </article>
-              <article class="role-card" data-profile="Gestora" data-description="Gere facturação, clientes, produtos e acompanha relatórios." data-access="Facturação e relatórios">
-                <span class="role-icon role-icon-manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" /></svg></span>
-                <div><h3>Gestora</h3><p>Gere facturação, clientes, produtos e acompanha relatórios.</p></div>
-                <small>Facturação e relatórios</small>
-                <div class="profile-actions"><button class="profile-edit-button" type="button">Editar</button><button class="profile-delete-button" type="button">Eliminar</button></div>
-              </article>
-              <article class="role-card" data-profile="Contabilista" data-description="Cria e acompanha facturas, pagamentos e dados de clientes." data-access="Facturação e clientes">
-                <span class="role-icon role-icon-accountant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></svg></span>
-                <div><h3>Contabilista</h3><p>Cria e acompanha facturas, pagamentos e dados de clientes.</p></div>
-                <small>Facturação e clientes</small>
-                <div class="profile-actions"><button class="profile-edit-button" type="button">Editar</button><button class="profile-delete-button" type="button">Eliminar</button></div>
-              </article>
-              <article class="role-card" data-profile="Cliente" data-description="Consulta informações e relatórios sem alterar dados." data-access="Apenas leitura">
-                <span class="role-icon role-icon-viewer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg></span>
-                <div><h3>Cliente</h3><p>Consulta informações e relatórios sem alterar dados.</p></div>
-                <small>Apenas leitura</small>
-                <div class="profile-actions"><button class="profile-edit-button" type="button">Editar</button><button class="profile-delete-button" type="button">Eliminar</button></div>
-              </article>
             </div>
           </section>
         </main>
@@ -233,7 +192,7 @@
               <input id="userPassword" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="userPasswordHelp" placeholder="Mínimo de 8 caracteres" required />
               <button class="password-visibility-toggle" id="toggleUserPassword" type="button" aria-label="Mostrar palavra-passe" aria-pressed="false">Mostrar</button>
             </span>
-            <small class="password-help" id="userPasswordHelp">Use pelo menos 8 caracteres. A palavra-passe não será guardada nesta demonstração.</small>
+            <small class="password-help" id="userPasswordHelp">Use pelo menos 8 caracteres. A palavra-passe é guardada de forma segura.</small>
           </label>
           <div class="user-role-field">
             <label class="invoice-field">
@@ -245,18 +204,24 @@
                 <option value="Administrador">Administrador</option>
               </select>
             </label>
-            <button class="button button-secondary manage-user-roles-button" id="manageUserRoles" type="button">Gerir funções</button>
+            <button class="button button-secondary manage-user-roles-button" id="manageUserRoles" data-requires-permission="profiles.manage" type="button">Gerir funções</button>
           </div>
-          <p class="user-dialog-note">Os dados desta demonstração ficam apenas nesta página.</p>
+          <dl class="user-details-meta" id="userDetailsMeta" hidden>
+            <div><dt>Estado</dt><dd id="userDetailStatus"></dd></div>
+            <div><dt>Criado em</dt><dd id="userDetailCreated"></dd></div>
+            <div><dt>Última actividade</dt><dd id="userDetailActivity"></dd></div>
+          </dl>
+          <p class="user-dialog-note">O utilizador poderá iniciar sessão com este e-mail e palavra-passe.</p>
           <div class="dialog-actions">
             <button class="button button-secondary" id="cancelUserDialog" type="button">Fechar</button>
-            <button class="button button-primary" id="saveUser" type="submit">Criar utilizador</button>
+            <button class="button button-danger" id="deleteUserFromDialog" data-requires-permission="users.manage" type="button" hidden>Eliminar utilizador</button>
+            <button class="button button-primary" id="saveUser" data-requires-permission="users.manage" type="submit">Criar utilizador</button>
           </div>
         </div>
         <aside class="management-side-panel" aria-label="Utilizadores existentes">
           <div class="management-side-heading">
             <div><h3>Utilizadores</h3><p>Seleccione um utilizador para editar ou eliminar.</p></div>
-            <button class="button button-secondary management-add-button" id="newUserInDialog" type="button">Novo</button>
+            <button class="button button-secondary management-add-button" id="newUserInDialog" data-requires-permission="users.manage" type="button">Novo</button>
           </div>
           <div class="management-record-list" id="dialogUserList"></div>
         </aside>
@@ -278,28 +243,30 @@
             <span class="invoice-field-label">Descrição</span>
             <textarea id="profileDescription" name="description" rows="3" maxlength="160" placeholder="Descreva as permissões deste perfil" required></textarea>
           </label>
-          <label class="invoice-field">
-            <span class="invoice-field-label">Acesso</span>
-            <select id="profileAccess" name="access" required>
-              <option>Todos os módulos</option>
-              <option>Facturação e relatórios</option>
-              <option>Facturação e clientes</option>
-              <option>Apenas leitura</option>
-            </select>
-          </label>
-          <p class="user-dialog-note">Os perfis e permissões desta demonstração são guardados apenas nesta página.</p>
-          <div class="dialog-actions">
-            <button class="button button-secondary" id="cancelProfileDialog" type="button">Fechar</button>
-            <button class="button button-primary" id="saveProfile" type="submit">Criar perfil</button>
-          </div>
         </div>
         <aside class="management-side-panel" aria-label="Perfis existentes">
           <div class="management-side-heading">
             <div><h3>Perfis de acesso</h3><p>Seleccione um perfil para editar ou eliminar.</p></div>
-            <button class="button button-secondary management-add-button" id="newProfileInDialog" type="button">Novo</button>
+            <button class="button button-secondary management-add-button" id="newProfileInDialog" data-requires-permission="profiles.manage" type="button">Novo</button>
           </div>
           <div class="management-record-list" id="dialogProfileList"></div>
         </aside>
+        <fieldset class="profile-permissions">
+          <legend>Permissões por módulo</legend>
+          <div class="permissions-toolbar">
+            <p>Escolha cada permissão separadamente.</p>
+            <label class="permission-select-all">
+              <input id="selectAllPermissions" type="checkbox" />
+              <span>Seleccionar todas as permissões</span>
+            </label>
+          </div>
+          <div class="permission-grid" id="profilePermissionGrid"></div>
+        </fieldset>
+        <p class="user-dialog-note">As permissões são verificadas pelo servidor para cada pedido.</p>
+        <div class="dialog-actions profile-dialog-actions">
+          <button class="button button-secondary" id="cancelProfileDialog" type="button">Fechar</button>
+          <button class="button button-primary" id="saveProfile" type="submit">Criar perfil</button>
+        </div>
       </form>
     </dialog>
 
