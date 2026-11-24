@@ -13,6 +13,7 @@ const invoiceIssueDate = document.getElementById("invoiceIssueDate");
 const invoiceDueDate = document.getElementById("invoiceDueDate");
 const invoiceDiscount = document.getElementById("invoiceDiscount");
 let activeStatus = "all";
+let activeDateRange = null;
 let toastTimer;
 
 function showToast(message) {
@@ -32,13 +33,25 @@ function filterInvoices() {
         const statusMatches =
             activeStatus === "all" || row.dataset.status === activeStatus;
         const queryMatches = row.textContent.toLocaleLowerCase().includes(query);
-        const isVisible = statusMatches && queryMatches;
+        const dueDate = row.dataset.dueDate
+            || window.finoraParseLocalizedDate(row.cells[5]?.textContent || "");
+        if (dueDate) row.dataset.dueDate = dueDate;
+        const dateMatches = !activeDateRange
+            || Boolean(dueDate)
+                && dueDate >= activeDateRange.startDate
+                && dueDate <= activeDateRange.endDate;
+        const isVisible = statusMatches && queryMatches && dateMatches;
         row.hidden = !isVisible;
         if (isVisible) visibleCount += 1;
     });
 
     tableCount.textContent = `Mostrando ${visibleCount} de 148 facturas`;
 }
+
+document.addEventListener("finora:daterangechange", function (event) {
+    activeDateRange = event.detail;
+    filterInvoices();
+});
 
 function formatInvoiceAmount(amount) {
     return amount.toLocaleString(document.documentElement.lang || "pt-AO", {
@@ -204,6 +217,7 @@ invoiceForm.addEventListener("submit", function (event) {
         .join("");
     const row = document.createElement("tr");
     row.dataset.status = "Pendente";
+    row.dataset.dueDate = invoiceDueDate.value;
 
     const checkboxCell = document.createElement("td");
     const checkbox = document.createElement("input");
@@ -321,17 +335,12 @@ document.getElementById("exportInvoices").addEventListener("click", function () 
             ];
         })
     ];
-    const csv = csvRows
-        .map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(","))
-        .join("\r\n");
-    const downloadUrl = URL.createObjectURL(
-        new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })
-    );
-    const downloadLink = document.createElement("a");
-    downloadLink.href = downloadUrl;
-    downloadLink.download = "finora-facturas.csv";
-    downloadLink.click();
-    URL.revokeObjectURL(downloadUrl);
+    window.finoraExportRows({
+        rows: csvRows,
+        fileName: "finora-facturas",
+        sheetName: "Facturas",
+        format: document.querySelector(".finora-export-format")?.value || "csv"
+    });
 });
 
 document.getElementById("filterButton").addEventListener("click", function () {

@@ -1617,6 +1617,15 @@
       "Acessos do portal de clientes": "Client portal access",
       "Outras permissões": "Other permissions",
       "A carregar página…": "Loading page…",
+      "Formato de exportação": "Export format",
+      "Intervalo personalizado": "Custom date range",
+      "Intervalo de datas": "Date range",
+      "Data inicial": "Start date",
+      "Data final": "End date",
+      "Aplicar": "Apply",
+      "Cancelar": "Cancel",
+      "Hoje": "Today",
+      "Período inválido.": "Invalid date range.",
       "Permissões de consulta": "Viewing permissions",
       "Permissões de gestão": "Management permissions",
       "Escolha cada permissão separadamente.": "Choose each permission separately.",
@@ -1788,6 +1797,15 @@
       "Acessos do portal de clientes": "Accès au portail client",
       "Outras permissões": "Autres autorisations",
       "A carregar página…": "Chargement de la page…",
+      "Formato de exportação": "Format d'exportation",
+      "Intervalo personalizado": "Plage personnalisée",
+      "Intervalo de datas": "Plage de dates",
+      "Data inicial": "Date de début",
+      "Data final": "Date de fin",
+      "Aplicar": "Appliquer",
+      "Cancelar": "Annuler",
+      "Hoje": "Aujourd'hui",
+      "Período inválido.": "Plage de dates invalide.",
       "Permissões de consulta": "Autorisations de consultation",
       "Permissões de gestão": "Autorisations de gestion",
       "Escolha cada permissão separadamente.": "Choisissez chaque autorisation séparément.",
@@ -1959,6 +1977,15 @@
       "Acessos do portal de clientes": "客户门户访问权限",
       "Outras permissões": "其他权限",
       "A carregar página…": "正在加载页面…",
+      "Formato de exportação": "导出格式",
+      "Intervalo personalizado": "自定义日期范围",
+      "Intervalo de datas": "日期范围",
+      "Data inicial": "开始日期",
+      "Data final": "结束日期",
+      "Aplicar": "应用",
+      "Cancelar": "取消",
+      "Hoje": "今天",
+      "Período inválido.": "日期范围无效。",
       "Permissões de consulta": "查看权限",
       "Permissões de gestão": "管理权限",
       "Escolha cada permissão separadamente.": "分别选择每项权限。",
@@ -1990,64 +2017,87 @@
     "zh-CN": "中文",
   };
   const pageLanguages = { "pt-AO": "pt-AO", en: "en", fr: "fr", "zh-CN": "zh-CN" };
-  const language = languages.includes(localStorage.getItem(storageKeys.language))
+  let language = languages.includes(localStorage.getItem(storageKeys.language))
     ? localStorage.getItem(storageKeys.language)
     : "pt-AO";
   const theme = localStorage.getItem(storageKeys.theme) === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.lang = pageLanguages[language];
+  const originalPageTitle = document.title;
+  const originalTextNodes = new WeakMap();
+  const originalPhraseContents = new WeakMap();
+  const originalAttributeValues = new WeakMap();
+  let translationObserver;
+
+  function matchTemplate(value, template) {
+    const placeholders = [...template.matchAll(/\{([a-zA-Z]+)\}/g)];
+    if (placeholders.length === 0) return null;
+
+    let pattern = "^";
+    let sourceOffset = 0;
+    placeholders.forEach((placeholder) => {
+      const literal = template.slice(sourceOffset, placeholder.index);
+      pattern += literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(.+?)";
+      sourceOffset = placeholder.index + placeholder[0].length;
+    });
+    pattern += template.slice(sourceOffset).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
+
+    const match = value.match(new RegExp(pattern));
+    if (!match) return null;
+    return new Map(placeholders.map((placeholder, index) => [placeholder[1], match[index + 1]]));
+  }
+
+  function fillTemplate(template, values) {
+    return template.replace(/\{([a-zA-Z]+)\}/g, (placeholder, key) =>
+      values.has(key) ? values.get(key) : placeholder,
+    );
+  }
 
   function translateValue(value, dictionary) {
     if (dictionary[value]) return dictionary[value];
 
     for (const [source, target] of Object.entries(dictionary)) {
-      const placeholders = [...source.matchAll(/\{([a-zA-Z]+)\}/g)];
-      if (placeholders.length === 0) continue;
-
-      let pattern = "^";
-      let sourceOffset = 0;
-      placeholders.forEach((placeholder) => {
-        const index = placeholder.index;
-        const literal = source.slice(sourceOffset, index);
-        pattern += literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(.+?)";
-        sourceOffset = index + placeholder[0].length;
-      });
-      pattern += source.slice(sourceOffset).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$";
-
-      const match = value.match(new RegExp(pattern));
-      if (!match) continue;
-      let translated = target;
-      placeholders.forEach((placeholder, index) => {
-        translated = translated.replace(placeholder[0], match[index + 1]);
-      });
-      return translated;
+      const values = matchTemplate(value, source);
+      if (values) return fillTemplate(target, values);
     }
 
     return null;
   }
 
+  function getSourceValue(value) {
+    const dictionary = translations[language] || {};
+    for (const [source, target] of Object.entries(dictionary)) {
+      if (target === value) return source;
+      const values = matchTemplate(value, target);
+      if (values) return fillTemplate(source, values);
+    }
+
+    return value;
+  }
+
   window.finoraTranslate = (value) => translateValue(value, translations[language] || {}) || value;
 
   function translate(languageCode) {
-    const dictionary = translations[languageCode];
+    const dictionary = translations[languageCode] || {};
+    language = languageCode;
     document.documentElement.lang = pageLanguages[languageCode];
-    if (!dictionary) return;
-
     translateSubtree(document.body, dictionary);
-    document.title = translateValue(document.title, dictionary) || document.title;
-    new MutationObserver((records) => {
-      for (const record of records) {
-        if (record.type === "characterData") translateSubtree(record.target, dictionary);
-        for (const addedNode of record.addedNodes) translateSubtree(addedNode, dictionary);
-      }
-    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    document.title = translateValue(originalPageTitle, dictionary) || originalPageTitle;
+    if (!translationObserver) {
+      translationObserver = new MutationObserver((records) => {
+        const activeDictionary = translations[language] || {};
+        for (const record of records) {
+          if (record.type === "characterData") translateSubtree(record.target, activeDictionary);
+          for (const addedNode of record.addedNodes) translateSubtree(addedNode, activeDictionary);
+        }
+      });
+      translationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   function translateSubtree(root, dictionary) {
     if (root.nodeType === Node.TEXT_NODE) {
-      const original = root.nodeValue.trim();
-      const translated = translateValue(original, dictionary);
-      if (translated && translated !== original) {
-        root.nodeValue = root.nodeValue.replace(original, translated);
-      }
+      translateTextNode(root, dictionary);
       return;
     }
     const simpleTextTags = "p,h1,h2,h3,h4,li,th,td,dt,dd,option";
@@ -2058,20 +2108,35 @@
       if (![...element.childNodes].every((child) =>
         child.nodeType === Node.TEXT_NODE || (child.nodeType === Node.ELEMENT_NODE && child.tagName === "BR"),
       )) continue;
-      const original = element.textContent.replace(/\s+/g, " ").trim();
+      const source = getPhraseSource(element);
+      const original = source.text.replace(/\s+/g, " ").trim();
       const translated = translateValue(original, dictionary);
-      if (translated) element.replaceChildren(document.createTextNode(translated));
+      if (translated && translated !== original) {
+        const textNode = document.createTextNode(translated);
+        originalTextNodes.set(textNode, { source: original, rendered: translated });
+        element.replaceChildren(textNode);
+      } else {
+        const restoredNodes = source.nodes.map((node) => {
+          const restored = node.cloneNode(true);
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.nodeValue;
+            originalTextNodes.set(restored, { source: text, rendered: text });
+          }
+          return restored;
+        });
+        element.replaceChildren(...restoredNodes);
+      }
     }
 
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      const original = node.nodeValue.trim();
-      const translated = translateValue(original, dictionary);
-      if (translated && translated !== original) {
-        node.nodeValue = node.nodeValue.replace(original, translated);
-      }
+      translateTextNode(node, dictionary);
     }
+    phraseElements.forEach((element) => {
+      const source = originalPhraseContents.get(element);
+      if (source) source.lastRenderedText = element.textContent;
+    });
 
     if (root.nodeType === Node.ELEMENT_NODE && root.matches("[placeholder], [aria-label], [title]")) {
       translateAttributes(root, dictionary);
@@ -2083,11 +2148,63 @@
     }
   }
 
+  function getPhraseSource(element) {
+    const currentText = element.textContent;
+    const cached = originalPhraseContents.get(element);
+    if (cached?.lastRenderedText === currentText) return cached;
+
+    const nodes = [...element.childNodes].map((node) => node.cloneNode(true));
+    nodes.forEach((node, index) => {
+      if (node.nodeType !== Node.TEXT_NODE) return;
+      const liveNode = element.childNodes[index];
+      const sourceText = getTextSource(liveNode);
+      node.nodeValue = sourceText;
+      originalTextNodes.set(node, { source: sourceText, rendered: sourceText });
+    });
+
+    const source = {
+      nodes,
+      text: nodes.map((node) => node.textContent).join(""),
+      lastRenderedText: currentText,
+    };
+    originalPhraseContents.set(element, source);
+    return source;
+  }
+
+  function translateTextNode(node, dictionary) {
+    const currentText = node.nodeValue;
+    const sourceText = getTextSource(node);
+    const trimmed = sourceText.trim();
+    const translated = trimmed && translateValue(trimmed, dictionary);
+    const nextText = translated ? sourceText.replace(trimmed, translated) : sourceText;
+    originalTextNodes.set(node, { source: sourceText, rendered: nextText });
+    if (currentText !== nextText) node.nodeValue = nextText;
+  }
+
+  function getTextSource(node) {
+    const cached = originalTextNodes.get(node);
+    return cached?.rendered === node.nodeValue
+      ? cached.source
+      : getSourceValue(node.nodeValue);
+  }
+
   function translateAttributes(element, dictionary) {
+    let originalValues = originalAttributeValues.get(element);
+    if (!originalValues) {
+      originalValues = new Map();
+      originalAttributeValues.set(element, originalValues);
+    }
     for (const attribute of ["placeholder", "aria-label", "title"]) {
-      const value = element.getAttribute(attribute);
-      const translated = value && translateValue(value, dictionary);
-      if (translated) element.setAttribute(attribute, translated);
+      const currentValue = element.getAttribute(attribute);
+      if (currentValue === null) continue;
+      const cached = originalValues.get(attribute);
+      const sourceValue = cached?.rendered === currentValue
+        ? cached.source
+        : getSourceValue(currentValue);
+      const translated = translateValue(sourceValue, dictionary);
+      const nextValue = translated || sourceValue;
+      originalValues.set(attribute, { source: sourceValue, rendered: nextValue });
+      if (currentValue !== nextValue) element.setAttribute(attribute, nextValue);
     }
   }
 
@@ -2132,6 +2249,8 @@
 
   function installControls() {
     installPageTransitionLoader();
+    installExportFormats();
+    installDateRangePickers();
 
     const appContent = document.querySelector(
       ".dashboard-shell .page-content, .client-portal-shell .page-content",
@@ -2162,7 +2281,6 @@
     const logoutLink = controlBar.querySelector(".finora-logout");
     if (logoutLink) logoutLink.href = logoutUrl.href;
     controlBar.querySelector(".finora-language").value = language;
-    document.documentElement.dataset.theme = theme;
 
     const themeButton = controlBar.querySelector(".finora-theme");
     const setThemeLabel = () => {
@@ -2182,8 +2300,11 @@
     });
 
     controlBar.querySelector(".finora-language").addEventListener("change", (event) => {
-      localStorage.setItem(storageKeys.language, event.currentTarget.value);
-      window.location.reload();
+      language = event.currentTarget.value;
+      localStorage.setItem(storageKeys.language, language);
+      translate(language);
+      setThemeLabel();
+      document.dispatchEvent(new CustomEvent("finora:languagechange", { detail: { language } }));
     });
 
     const bell = controlBar.querySelector(".finora-bell");
@@ -2230,6 +2351,338 @@
     translate(language);
   }
 
+  function installExportFormats() {
+    const formatKey = "finora.export-format";
+    const exportButtons = document.querySelectorAll(".heading-actions > button[id^='export']");
+    exportButtons.forEach((button) => {
+      let select = button.parentElement.querySelector("select.export-format");
+      if (!select) {
+        const label = document.createElement("label");
+        label.className = "finora-export-format-label";
+        const accessibleName = document.createElement("span");
+        accessibleName.className = "visually-hidden";
+        accessibleName.textContent = "Formato de exportação";
+        select = document.createElement("select");
+        select.className = "export-format";
+        select.setAttribute("aria-label", "Formato de exportação");
+        select.append(
+          new Option("CSV", "csv"),
+          new Option("Excel (.xls)", "excel"),
+        );
+        label.append(accessibleName, select);
+        button.insertAdjacentElement("afterend", label);
+      }
+
+      select.classList.add("finora-export-format");
+      if (["csv", "excel"].includes(localStorage.getItem(formatKey))) {
+        select.value = localStorage.getItem(formatKey);
+      }
+      select.addEventListener("change", () => {
+        localStorage.setItem(formatKey, select.value);
+      });
+    });
+
+    window.finoraExportRows = ({ rows, fileName, sheetName, format }) => {
+      if (!Array.isArray(rows) || rows.some((row) => !Array.isArray(row))) {
+        throw new TypeError("Export rows must be an array of row arrays.");
+      }
+
+      const excel = format === "excel";
+      const safeSheetName = String(sheetName || "Finora")
+        .replace(/[\\\/?*:\[\]]/g, "_")
+        .slice(0, 31) || "Finora";
+      const escapeXml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      })[character]);
+      const content = excel
+        ? `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="${escapeXml(safeSheetName)}"><Table>
+  ${rows.map((row) => `<Row>${row.map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join("")}</Row>`).join("\n  ")}
+ </Table></Worksheet>
+</Workbook>`
+        : rows.map((row) =>
+          row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(","),
+        ).join("\r\n");
+      const fileExtension = excel ? "xls" : "csv";
+      const mimeType = excel
+        ? "application/vnd.ms-excel;charset=utf-8"
+        : "text/csv;charset=utf-8";
+      const downloadUrl = URL.createObjectURL(new Blob(
+        [excel ? content : `\uFEFF${content}`],
+        { type: mimeType },
+      ));
+      const downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = `${fileName}.${fileExtension}`;
+      downloadLink.click();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    };
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".heading-actions > #exportClients");
+      if (!button) return;
+
+      const table = button.closest("main")?.querySelector("table");
+      const header = table?.querySelector("thead tr");
+      if (!table || !header) {
+        console.error(`Export table not found for ${button.id}.`);
+        return;
+      }
+
+      const columns = [...header.cells]
+        .map((cell, index) => ({ index, name: cell.textContent.trim() }))
+        .filter(({ name, index }) => name && !header.cells[index].querySelector('input[type="checkbox"]')
+          && !["accao", "accoes", "acao", "acoes", "action", "actions"]
+            .includes(name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()));
+      const rows = [
+        columns.map(({ name }) => name),
+        ...[...table.tBodies].flatMap((body) => [...body.rows])
+          .filter((row) => !row.hidden)
+          .map((row) => columns.map(({ index }) => {
+            const cell = row.cells[index];
+            const identity = cell?.querySelector(".client-cell");
+            const details = identity?.querySelector(":scope > span");
+            const name = details && [...details.childNodes]
+              .find((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+            return (name?.nodeValue || cell?.textContent || "").replace(/\s+/g, " ").trim();
+          })),
+      ];
+      const select = button.parentElement.querySelector("select.export-format");
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.finoraExportRows({
+        rows,
+        fileName: "finora-clientes",
+        sheetName: "Clientes",
+        format: select?.value || "csv",
+      });
+    }, true);
+  }
+
+  function installDateRangePickers() {
+    const today = new Date();
+    const monthNumbers = {
+      jan: 1, january: 1, janeiro: 1, janv: 1, janvier: 1,
+      fev: 2, fevereiro: 2, feb: 2, february: 2, "févr": 2, "février": 2,
+      mar: 3, março: 3, march: 3, mars: 3,
+      abr: 4, abril: 4, apr: 4, april: 4, avr: 4, avril: 4,
+      mai: 5, maio: 5, may: 5,
+      jun: 6, junho: 6, june: 6, juin: 6,
+      jul: 7, julho: 7, july: 7, juil: 7, juillet: 7,
+      ago: 8, agosto: 8, aug: 8, august: 8, "août": 8,
+      set: 9, setembro: 9, sep: 9, september: 9, sept: 9, septembre: 9,
+      out: 10, outubro: 10, oct: 10, october: 10, octobre: 10,
+      nov: 11, novembro: 11, november: 11, novembre: 11,
+      dez: 12, dezembro: 12, dec: 12, december: 12, "déc": 12, "décembre": 12,
+    };
+    window.finoraParseLocalizedDate = (value) => {
+      const text = String(value).trim();
+      const isoDate = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      let year;
+      let month;
+      let day;
+      if (isoDate) {
+        [, year, month, day] = isoDate;
+      } else {
+        const monthFirst = text.match(/^([^\d\s]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+        const dayFirst = text.match(/^(\d{1,2})\s+([^\d\s]+)\.?,?\s+(\d{4})$/);
+        if (monthFirst) {
+          [, month, day, year] = monthFirst;
+          month = monthNumbers[month.toLocaleLowerCase().replace(/\.$/, "")];
+        } else if (dayFirst) {
+          [, day, month, year] = dayFirst;
+          month = monthNumbers[month.toLocaleLowerCase().replace(/\.$/, "")];
+        } else {
+          return null;
+        }
+      }
+      const parsed = new Date(Number(year), Number(month) - 1, Number(day));
+      if (parsed.getFullYear() !== Number(year)
+        || parsed.getMonth() + 1 !== Number(month)
+        || parsed.getDate() !== Number(day)) return null;
+      return [
+        String(parsed.getFullYear()),
+        String(parsed.getMonth() + 1).padStart(2, "0"),
+        String(parsed.getDate()).padStart(2, "0"),
+      ].join("-");
+    };
+    const toInputValue = (date) => [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+    const isValidDate = (value) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    };
+    const todayValue = toInputValue(today);
+    const currentMonthStart = toInputValue(new Date(today.getFullYear(), today.getMonth(), 1));
+    const storedRange = localStorage.getItem("finora.report-period")?.split("|") ?? [];
+    let range = isValidDate(storedRange[0] || "")
+      && isValidDate(storedRange[1] || "")
+      && storedRange[0] <= storedRange[1]
+      ? { start: storedRange[0], end: storedRange[1] }
+      : { start: currentMonthStart, end: todayValue };
+
+    const formatDate = (value) => {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Intl.DateTimeFormat(document.documentElement.lang || "pt-AO", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(year, month - 1, day));
+    };
+
+    document.querySelectorAll(".period-toolbar .date-button").forEach((button, index) => {
+      const toolbar = button.closest(".period-toolbar");
+      if (!toolbar || button.dataset.finoraDatePicker === "true") return;
+      button.dataset.finoraDatePicker = "true";
+
+      const labelNode = [...button.childNodes].find((node) =>
+        node.nodeType === Node.TEXT_NODE && node.nodeValue.trim(),
+      );
+      const buttonLabel = document.createElement("span");
+      buttonLabel.className = "finora-date-button-label";
+      buttonLabel.textContent = labelNode?.nodeValue.trim() || "Este mês";
+      labelNode?.replaceWith(buttonLabel);
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "finora-date-picker";
+      button.parentElement.insertBefore(wrapper, button);
+      wrapper.append(button);
+
+      const popover = document.createElement("div");
+      popover.className = "finora-date-popover";
+      popover.id = `finoraDatePicker${index}`;
+      popover.hidden = true;
+      popover.setAttribute("role", "dialog");
+      popover.setAttribute("aria-label", "Intervalo de datas");
+
+      const currentDate = document.createElement("p");
+      currentDate.className = "finora-date-current";
+      const rangeSummary = document.createElement("p");
+      rangeSummary.className = "finora-date-range-summary";
+      const fields = document.createElement("div");
+      fields.className = "finora-date-fields";
+      const startLabel = document.createElement("label");
+      const startText = document.createElement("span");
+      startText.textContent = "Data inicial";
+      const startInput = document.createElement("input");
+      startInput.type = "date";
+      startInput.value = range.start;
+      startInput.setAttribute("aria-label", "Data inicial");
+      startLabel.append(startText, startInput);
+      const endLabel = document.createElement("label");
+      const endText = document.createElement("span");
+      endText.textContent = "Data final";
+      const endInput = document.createElement("input");
+      endInput.type = "date";
+      endInput.value = range.end;
+      endInput.setAttribute("aria-label", "Data final");
+      endLabel.append(endText, endInput);
+      fields.append(startLabel, endLabel);
+
+      const error = document.createElement("p");
+      error.className = "finora-date-error";
+      error.setAttribute("aria-live", "polite");
+      const actions = document.createElement("div");
+      actions.className = "finora-date-actions";
+      const cancel = document.createElement("button");
+      cancel.className = "button button-secondary";
+      cancel.type = "button";
+      cancel.textContent = "Cancelar";
+      const apply = document.createElement("button");
+      apply.className = "button button-primary";
+      apply.type = "button";
+      apply.textContent = "Aplicar";
+      actions.append(cancel, apply);
+      popover.append(currentDate, rangeSummary, fields, error, actions);
+      wrapper.append(popover);
+      button.setAttribute("aria-controls", popover.id);
+      button.setAttribute("aria-expanded", "false");
+
+      const closePopover = () => {
+        popover.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+      };
+      const updateDisplay = () => {
+        const monthTitle = range.start === currentMonthStart && range.end === todayValue
+          ? "Este mês"
+          : "Intervalo personalizado";
+        const translatedTitle = window.finoraTranslate(monthTitle);
+        const formattedRange = `${formatDate(range.start)} – ${formatDate(range.end)}`;
+        buttonLabel.textContent = translatedTitle;
+        toolbar.querySelector("p strong").textContent = translatedTitle;
+        const dateLabel = toolbar.querySelector("p span");
+        if (dateLabel) dateLabel.textContent = formattedRange;
+        currentDate.textContent = `${window.finoraTranslate("Hoje")}: ${formatDate(todayValue)}`;
+        rangeSummary.textContent = formattedRange;
+      };
+      const syncInputConstraints = () => {
+        startInput.max = endInput.value;
+        endInput.min = startInput.value;
+        error.textContent = "";
+      };
+      const openPopover = () => {
+        startInput.value = range.start;
+        endInput.value = range.end;
+        syncInputConstraints();
+        updateDisplay();
+        popover.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+      };
+      const dispatchRangeChange = () => {
+        document.dispatchEvent(new CustomEvent("finora:daterangechange", {
+          detail: { startDate: range.start, endDate: range.end },
+        }));
+      };
+
+      button.addEventListener("click", () => {
+        if (popover.hidden) openPopover();
+        else closePopover();
+      });
+      startInput.addEventListener("change", syncInputConstraints);
+      endInput.addEventListener("change", syncInputConstraints);
+      cancel.addEventListener("click", closePopover);
+      apply.addEventListener("click", () => {
+        if (!isValidDate(startInput.value) || !isValidDate(endInput.value)
+          || startInput.value > endInput.value) {
+          error.textContent = window.finoraTranslate("Período inválido.");
+          return;
+        }
+        range = { start: startInput.value, end: endInput.value };
+        localStorage.setItem("finora.report-period", `${range.start}|${range.end}`);
+        updateDisplay();
+        closePopover();
+        document.dispatchEvent(new CustomEvent("finora:daterangechange", {
+          detail: { startDate: range.start, endDate: range.end },
+        }));
+      });
+      document.addEventListener("click", (event) => {
+        if (!wrapper.contains(event.target)) closePopover();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !popover.hidden) {
+          closePopover();
+          button.focus();
+        }
+      });
+      document.addEventListener("finora:languagechange", updateDisplay);
+      window.addEventListener("pageshow", dispatchRangeChange);
+      updateDisplay();
+    });
+  }
+
   function installPageTransitionLoader() {
     const loader = document.createElement("div");
     loader.className = "page-transition-loader";
@@ -2259,7 +2712,7 @@
       navigationPending = true;
       sessionStorage.setItem(transitionStorageKey, window.location.origin);
       loader.classList.add("is-visible");
-      window.setTimeout(navigate, 160);
+      navigate();
     };
 
     document.addEventListener("click", (event) => {
@@ -2295,7 +2748,6 @@
       sessionStorage.removeItem(transitionStorageKey);
       hideLoader();
     });
-    return beginNavigation;
   }
 
   async function loadNotifications(controlBar) {

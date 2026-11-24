@@ -12,6 +12,7 @@ const invoiceIssueDate = document.getElementById("invoiceIssueDate");
 const invoiceDueDate = document.getElementById("invoiceDueDate");
 const invoiceDiscount = document.getElementById("invoiceDiscount");
 let activeStatus = "all";
+let activeDateRange = null;
 let toastTimer;
 
 function showToast(message) {
@@ -32,13 +33,25 @@ function filterInvoices() {
         const statusMatches =
             activeStatus === "all" || row.dataset.status === activeStatus;
         const queryMatches = row.textContent.toLocaleLowerCase().includes(query);
-        const isVisible = statusMatches && queryMatches;
+        const dueDate = row.dataset.dueDate
+            || window.finoraParseLocalizedDate(row.cells[5]?.textContent || "");
+        if (dueDate) row.dataset.dueDate = dueDate;
+        const dateMatches = !activeDateRange
+            || Boolean(dueDate)
+                && dueDate >= activeDateRange.startDate
+                && dueDate <= activeDateRange.endDate;
+        const isVisible = statusMatches && queryMatches && dateMatches;
         row.hidden = !isVisible;
         if (isVisible) visibleCount += 1;
     });
 
     tableCount.textContent = `Mostrando ${visibleCount} de 148 facturas`;
 }
+
+document.addEventListener("finora:daterangechange", function (event) {
+    activeDateRange = event.detail;
+    filterInvoices();
+});
 
 function formatInvoiceAmount(amount) {
     return amount.toLocaleString(document.documentElement.lang || "pt-AO", {
@@ -170,40 +183,12 @@ document.getElementById("exportButton").addEventListener("click", function () {
             ];
         })
     ];
-    const format = document.getElementById("exportFormat").value;
-    const isExcel = format === "excel";
-    const escapeXml = (value) => value.replace(/[&<>"']/g, (character) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&apos;"
-    })[character]);
-    const content = isExcel
-        ? `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Worksheet ss:Name="Facturas"><Table>
-  ${csvRows.map((row) => `<Row>${row.map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join("")}</Row>`).join("\n  ")}
- </Table></Worksheet>
-</Workbook>`
-        : csvRows
-            .map((row) =>
-                row.map((value) => `"${value.replaceAll('"', '""')}"`).join(",")
-            )
-            .join("\r\n");
-    const downloadUrl = URL.createObjectURL(
-        new Blob(
-            [isExcel ? content : `\uFEFF${content}`],
-            { type: isExcel ? "application/vnd.ms-excel;charset=utf-8" : "text/csv;charset=utf-8" }
-        )
-    );
-    const downloadLink = document.createElement("a");
-    downloadLink.href = downloadUrl;
-    downloadLink.download = `finora-facturas.${isExcel ? "xls" : "csv"}`;
-    downloadLink.click();
-    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    window.finoraExportRows({
+        rows: csvRows,
+        fileName: "finora-facturas",
+        sheetName: "Facturas",
+        format: document.getElementById("exportFormat").value
+    });
 });
 
 document.getElementById("createInvoiceButton").addEventListener("click", function () {
@@ -289,6 +274,7 @@ invoiceForm.addEventListener("submit", function (event) {
         .join("");
     const row = document.createElement("tr");
     row.dataset.status = "Pendente";
+    row.dataset.dueDate = invoiceDueDate.value;
 
     const checkboxCell = document.createElement("td");
     const checkbox = document.createElement("input");
