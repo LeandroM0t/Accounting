@@ -10,6 +10,7 @@
     en: {
       "Não existem notificações novas.": "No new notifications.",
       "Terminar sessão": "Sign out",
+      "Não foi possível terminar sessão.": "Could not sign out.",
       "Ver utilizador": "View user",
       "Factura vencida": "Overdue invoice",
       "Perfil de Carlos Pacavira": "Carlos Pacavira's profile",
@@ -272,6 +273,7 @@
     fr: {
       "Não existem notificações novas.": "Aucune nouvelle notification.",
       "Terminar sessão": "Se déconnecter",
+      "Não foi possível terminar sessão.": "Impossible de se déconnecter.",
       "Ver utilizador": "Voir l'utilisateur",
       "Factura vencida": "Facture en retard",
       "Perfil de Carlos Pacavira": "Profil de Carlos Pacavira",
@@ -514,6 +516,7 @@
     "zh-CN": {
       "Não existem notificações novas.": "暂无新通知",
       "Terminar sessão": "退出登录",
+      "Não foi possível terminar sessão.": "无法退出登录。",
       "Ver utilizador": "查看用户",
       "Factura vencida": "逾期发票",
       "Perfil de Carlos Pacavira": "Carlos Pacavira 的个人资料",
@@ -2279,7 +2282,28 @@
 
     const logoutUrl = new URL("../Login/login.html", controlsScriptUrl);
     const logoutLink = controlBar.querySelector(".finora-logout");
-    if (logoutLink) logoutLink.href = logoutUrl.href;
+    if (logoutLink) {
+      logoutLink.href = logoutUrl.href;
+      logoutLink.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (logoutLink.getAttribute("aria-disabled") === "true") return;
+        if (!window.finoraAuth?.logout) {
+          const error = new Error("Não foi possível terminar sessão.");
+          console.error(error);
+          window.alert(window.finoraTranslate?.(error.message) || error.message);
+          return;
+        }
+        const transitionLoader = document.querySelector(".page-transition-loader");
+        logoutLink.setAttribute("aria-disabled", "true");
+        transitionLoader?.classList.add("is-visible");
+        window.finoraAuth.logout().catch((error) => {
+          logoutLink.removeAttribute("aria-disabled");
+          transitionLoader?.classList.remove("is-visible");
+          console.error("Finora logout failed.", error);
+          window.alert(window.finoraTranslate?.(error.message) || error.message);
+        });
+      });
+    }
     controlBar.querySelector(".finora-language").value = language;
 
     const themeButton = controlBar.querySelector(".finora-theme");

@@ -11,6 +11,58 @@ body {
   cursor: default;
 }
 
+html.auth-pending body {
+  visibility: hidden;
+}
+
+html.auth-pending body::after {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  background: #f7f9fc;
+  content: "";
+  visibility: visible;
+}
+
+html.auth-pending body::before {
+  position: fixed;
+  z-index: 2001;
+  top: calc(50% - 17px);
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(73, 104, 213, 0.2);
+  border-top-color: #4968d5;
+  border-radius: 50%;
+  animation: finora-page-spin 0.75s linear infinite;
+  content: "";
+  visibility: visible;
+}
+
+html[data-theme="dark"].auth-pending body::after {
+  background: #171b24;
+}
+
+.auth-error {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: #283548;
+  background: #f7f9fc;
+}
+
+.auth-error button {
+  width: fit-content;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: #0b2d52;
+  cursor: pointer;
+}
+
 a[href]:not([aria-disabled="true"]),
 button:not(:disabled):not([aria-disabled="true"]),
 input[type="button"]:not(:disabled),
@@ -457,6 +509,11 @@ html[data-theme="dark"] body {
   color: #e7eaf0;
 }
 
+html[data-theme="dark"] .auth-error {
+  color: #e7eaf0;
+  background: #171b24;
+}
+
 html[data-theme="dark"] .finora-floating-controls,
 html[data-theme="dark"] .finora-popover {
   border-color: #353c4a;
@@ -648,6 +705,10 @@ html[data-theme="dark"] .finora-export-format {
   }
 
   .page-transition-spinner {
+    animation: none;
+  }
+
+  html.auth-pending body::before {
     animation: none;
   }
 

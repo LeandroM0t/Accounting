@@ -21,6 +21,7 @@
     "logistica", "agt", "relatorios", "workflow", "utilizadores", "utilizadores-clientes",
     "empresas",
   ];
+  let navigationObserver;
 
   function hasPermission(user, permission) {
     return user.permissions.includes(permission)
@@ -28,9 +29,11 @@
         && user.permissions.includes(`${permission.slice(0, -5)}.manage`));
   }
 
-  function loginUrl() {
+  function loginUrl(includeNext = true) {
     const url = new URL("../../Login/login.html", window.location.href);
-    url.searchParams.set("next", `${window.location.pathname}${window.location.search}`);
+    if (includeNext) {
+      url.searchParams.set("next", `${window.location.pathname}${window.location.search}`);
+    }
     return url.href;
   }
 
@@ -59,11 +62,13 @@
       if (links.length && links.every((link) => link.hidden)) group.hidden = true;
     });
     applyPermissionVisibility(document);
-    new MutationObserver((records) => {
+    navigationObserver?.disconnect();
+    navigationObserver = new MutationObserver((records) => {
       records.forEach((record) => record.addedNodes.forEach((node) => {
         if (node.nodeType === Node.ELEMENT_NODE) applyPermissionVisibility(node);
       }));
-    }).observe(document.body, { childList: true, subtree: true });
+    });
+    navigationObserver.observe(document.body, { childList: true, subtree: true });
   }
 
   function applyPermissionVisibility(root) {
@@ -158,7 +163,16 @@
     applyPermissions: applyRouteVisibility,
     logout: async () => {
       await window.finoraApi.request("/auth/logout", { method: "POST" });
-      window.location.replace(loginUrl());
+      window.location.replace(loginUrl(false));
     },
   };
+
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) document.documentElement.classList.add("auth-pending");
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    document.documentElement.classList.add("auth-pending");
+    window.finoraAuth.ready = loadSession();
+  });
 })();

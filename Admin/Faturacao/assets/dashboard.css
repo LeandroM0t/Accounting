@@ -637,42 +637,6 @@ input:focus-visible {
     animation: none;
   }
 
-  html.auth-pending body {
-    visibility: hidden;
-  }
-
-  html.auth-pending body::after {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: #64748b;
-    background: #f7f9fc;
-    content: "A verificar o acesso…";
-    font-size: 14px;
-    visibility: visible;
-  }
-
-  .auth-error {
-    display: grid;
-    min-height: 100vh;
-    place-content: center;
-    gap: 12px;
-    padding: 24px;
-    color: #283548;
-    background: #f7f9fc;
-  }
-
-  .auth-error button {
-    width: fit-content;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 8px;
-    color: white;
-    background: #0b2d52;
-    cursor: pointer;
-  }
-
   .permission-grid {
     display: grid;
     max-height: 260px;
