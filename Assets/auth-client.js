@@ -1,6 +1,9 @@
 (() => {
+  const developmentPorts = new Set(["5500", "8765"]);
   const apiOrigin = window.FINORA_API_ORIGIN
-    || `${window.location.protocol}//${window.location.hostname}:3001`;
+    || (developmentPorts.has(window.location.port)
+      ? `${window.location.protocol}//${window.location.hostname}:3001`
+      : window.location.origin);
   const apiBase = `${apiOrigin}/api/v1`;
 
   async function request(path, options = {}) {

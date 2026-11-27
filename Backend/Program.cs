@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Net;
 using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
+using System.Security.Cryptography.X509Certificates;
 using Finora.Api.Endpoints;
 using Finora.Api.Services;
 using Microsoft.Extensions.FileProviders;
@@ -13,6 +15,31 @@ var frontendRoot = Path.GetFullPath(Path.Combine(builder.Environment.ContentRoot
 var serverUrls = builder.Configuration["Urls"] ?? "http://127.0.0.1:3001";
 var connectionString = builder.Configuration.GetConnectionString("Finora")
     ?? throw new InvalidOperationException("ConnectionStrings:Finora is not configured.");
+var lanAddress = builder.Configuration["Finora:LanAddress"];
+var lanCertificatePath = builder.Configuration["Finora:LanCertificatePath"];
+var lanKeyPath = builder.Configuration["Finora:LanKeyPath"];
+var hasLanCertificate = !string.IsNullOrWhiteSpace(lanCertificatePath)
+    && !string.IsNullOrWhiteSpace(lanKeyPath);
+if ((!string.IsNullOrWhiteSpace(lanAddress) || !string.IsNullOrWhiteSpace(lanCertificatePath)
+        || !string.IsNullOrWhiteSpace(lanKeyPath)) && (!hasLanCertificate || string.IsNullOrWhiteSpace(lanAddress)))
+    throw new InvalidOperationException(
+        "Finora:LanAddress, Finora:LanCertificatePath, and Finora:LanKeyPath must all be configured together.");
+if (hasLanCertificate)
+{
+    if (!IPAddress.TryParse(lanAddress, out var address)
+        || address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork
+        || !IsPrivateLanAddress(address))
+        throw new InvalidOperationException("Finora:LanAddress must be an IPv4 address on a private LAN.");
+    if (!File.Exists(lanCertificatePath) || !File.Exists(lanKeyPath))
+        throw new FileNotFoundException("The configured LAN TLS certificate or private key was not found.");
+    var certificate = X509Certificate2.CreateFromPemFile(lanCertificatePath, lanKeyPath);
+    var localPort = new Uri(serverUrls).Port;
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.ListenLocalhost(localPort);
+        options.Listen(address, localPort, listenOptions => listenOptions.UseHttps(certificate));
+    });
+}
 var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5500", "http://127.0.0.1:5500", "http://localhost:8765", "http://127.0.0.1:8765"];
 
@@ -48,7 +75,7 @@ var app = builder.Build();
 app.UseCors("FinoraFrontend");
 app.UseRateLimiter();
 
-foreach (var relativePath in new[] { "Assets", "Admin/Faturacao", "Login" })
+foreach (var relativePath in new[] { "Assets", "Admin", "Login" })
 {
     app.UseStaticFiles(new StaticFileOptions
     {
@@ -553,7 +580,18 @@ api.MapPost("/invoices", async Task<IResult> (InvoiceInput input, HttpContext ht
     }
 });
 
-app.Run(serverUrls);
+if (hasLanCertificate)
+    app.Run();
+else
+    app.Run(serverUrls);
+
+static bool IsPrivateLanAddress(IPAddress address)
+{
+    var bytes = address.GetAddressBytes();
+    return bytes[0] == 10
+        || (bytes[0] == 172 && bytes[1] is >= 16 and <= 31)
+        || (bytes[0] == 192 && bytes[1] == 168);
+}
 
 static async Task<NpgsqlConnection> OpenConnectionAsync(string connectionString)
 {

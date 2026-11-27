@@ -53,5 +53,31 @@ export Bootstrap__Key="$(openssl rand -base64 48)"
 dotnet run --project Backend/Microsoft/Finora.Microsoft.Api.csproj
 ```
 
-Initial administrator setup is restricted to loopback requests. Keep the API bound to localhost
-unless deployment-specific HTTPS, origin, authentication, and network protections are configured.
+Initial administrator setup is restricted to loopback requests.
+
+### Optional private-LAN HTTPS
+
+The same LAN certificate setup can enable this API on the selected private IPv4 address. Generate
+the certificate from the repository root using the address assigned to the API computer:
+
+```bash
+bash Backend/setup-lan-https.sh 172.20.10.9
+```
+
+Import only `~/.config/finora/lan-certs/finora-root-ca.crt` as a trusted root on each client
+device. Do not copy `finora-root-ca.key` or `finora-server.key` to client devices. Follow the
+Windows, Android, or iPhone/iPad trust-store steps in `Backend/README.md`.
+
+Load the generated settings and run the SQL Server API:
+
+```bash
+set -a
+. "$HOME/.config/finora/lan.env"
+set +a
+dotnet run --project Backend/Microsoft/Finora.Microsoft.Api.csproj
+```
+
+Set `ConnectionStrings__Finora` and `Bootstrap__Key` separately in the process environment or
+user secrets. With a trusted certificate, open `https://172.20.10.9:3002/Index.html`. The LAN
+listener binds only the configured private IPv4 address; SQL Server itself does not need to be
+exposed to the LAN.

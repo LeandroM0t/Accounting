@@ -9,6 +9,7 @@ Type=simple
 WorkingDirectory=%h/Desktop/Accounting-app/Accounting/Backend
 Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=Urls=http://localhost:3001
+EnvironmentFile=-%h/.config/finora/lan.env
 ExecStart=/usr/bin/dotnet %h/Desktop/Accounting-app/Accounting/Backend/bin/Release/net10.0/publish/Finora.Api.dll
 Restart=always
 RestartSec=10
