@@ -3483,9 +3483,7 @@
     const dot = controlBar.querySelector(".finora-notification-dot");
     const list = controlBar.querySelector(".finora-notification-list");
     try {
-      const response = await fetch("http://127.0.0.1:3001/api/v1/invoices?take=100&status=Vencido");
-      if (!response.ok) throw new Error(`Notification request failed with HTTP ${response.status}`);
-      const result = await response.json();
+      const result = await window.finoraApi.request("/invoices?take=100&status=Vencido");
       const overdueInvoices = Array.isArray(result.data) ? result.data : [];
       dot.hidden = overdueInvoices.length === 0;
       bell.classList.toggle("has-notifications", overdueInvoices.length > 0);

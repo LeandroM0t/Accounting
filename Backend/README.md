@@ -1,8 +1,9 @@
 # Finora API
 
 The API is an ASP.NET Core service using PostgreSQL through the Npgsql .NET driver. It listens
-only on `localhost:3001` by default. Company and client accounts use PBKDF2 password hashes,
-opaque HttpOnly session cookies, and profile permissions enforced by the API.
+only on `localhost:3001` by default. Optional LAN access uses HTTPS bound to one configured
+private IPv4 address; it does not expose PostgreSQL. Company and client accounts use PBKDF2
+password hashes, opaque HttpOnly session cookies, and profile permissions enforced by the API.
 
 ## Requirements
 
@@ -109,11 +110,71 @@ Override the connection locally without changing source control by setting
 export ConnectionStrings__Finora='Host=localhost;Port=5432;Database=finora_db;Username=finora_app;Password=your-local-secret'
 ```
 
+## Optional HTTPS access from the LAN
+
+The app can be reached from devices on the selected private network using a locally issued HTTPS
+certificate. The LAN listener binds only the IPv4 address you provide, while the existing
+localhost HTTP listener remains available. Do not copy the CA private key to client devices.
+
+On the API computer, choose the address of its wireless interface (currently `172.20.10.9`) and
+generate a private LAN CA and server certificate:
+
+```bash
+bash Backend/setup-lan-https.sh 172.20.10.9
+```
+
+The script writes private keys and settings under `~/.config/finora/`; the generated
+`lan.env` is loaded by the user-level systemd service. The address must be assigned to an active
+local interface and should be reserved in the router so it does not change.
+If UFW is enabled, allow only the selected subnet to the PostgreSQL API's HTTPS port:
+
+```bash
+sudo ufw allow from 172.20.10.0/28 to 172.20.10.9 port 3001 proto tcp
+```
+
+For the Microsoft SQL API, allow port `3002` from the same subnet only if that API is running:
+
+```bash
+sudo ufw allow from 172.20.10.0/28 to 172.20.10.9 port 3002 proto tcp
+```
+
+Install **only** `finora-root-ca.crt` from `~/.config/finora/lan-certs/` as a trusted root on each
+client device:
+
+- **Windows:** open the certificate and install it for the current user under **Trusted Root
+  Certification Authorities**.
+- **Android:** copy the certificate to the device and use **Settings → Security → Install a
+  certificate → CA certificate** (names vary by manufacturer).
+- **iPhone/iPad:** install the certificate profile, then enable full trust in **Settings → General
+  → About → Certificate Trust Settings**.
+
+After the client trusts the root certificate, publish and restart the API service:
+
+```bash
+dotnet publish Backend/Finora.Api.csproj -c Release -o Backend/bin/Release/net10.0/publish
+install -D -m 644 Backend/finora-api.service \
+  "$HOME/.config/systemd/user/finora-api.service"
+systemctl --user daemon-reload
+systemctl --user restart finora-api.service
+```
+
+Open `https://172.20.10.9:3001/Index.html` from a device on that wireless network. The HTTPS
+listener and the database-backed API still require the normal account login and permissions.
+Initial administrator bootstrap remains restricted to loopback requests on the API computer.
+If the interface address changes, reserve it in the router and rerun the certificate setup.
+
+To use the Microsoft SQL Server API instead, configure the same `Finora__LanAddress`,
+`Finora__LanCertificatePath`, and `Finora__LanKeyPath` values from `~/.config/finora/lan.env`
+in its process environment. It serves the app and API over HTTPS on its configured port
+(`3002` by default); its SQL Server must remain separately configured and reachable by the API
+computer.
+
 ## Always-on localhost service
 
-The checked-in `finora-api.service` is a user-level systemd unit for this workspace. It binds
-only to `localhost:3001`, starts at boot, and restarts if it exits. The API also serves the HTML
-application, so open `http://localhost:3001/Index.html`.
+The checked-in `finora-api.service` is a user-level systemd unit for this workspace. Without LAN
+certificate settings it binds only to `localhost:3001`; with the optional settings it also binds
+HTTPS to the selected LAN address. It starts at boot and restarts if it exits. The API also serves
+the HTML application, so open `http://localhost:3001/Index.html` locally.
 
 To install or refresh the service from the repository root:
 
@@ -128,8 +189,7 @@ sudo loginctl enable-linger "$USER"
 
 Lingering keeps the user service running after logout and starts it at boot. To check it, run
 `systemctl --user status finora-api.service` and open
-`http://localhost:3001/api/v1/health/ready`. This configuration is intentionally restricted to
-the current computer; LAN and public access are not enabled.
+`http://localhost:3001/api/v1/health/ready`. LAN access is opt-in and HTTPS-only.
 
 Check the service and its database connection:
 
@@ -161,6 +221,6 @@ Check the service and its database connection:
 The account requests and sample payloads are in `Backend/accounts.http`. Its `{{bootstrapKey}}`
 and `{{adminPassword}}` variables must be supplied locally and are intentionally not committed.
 
-The API permits only the explicitly listed development origins and is intentionally bound to the
-local machine. Do not expose it to a public network without configuring HTTPS, production origins,
-and deployment-specific protections.
+The API permits only the explicitly listed development origins. Its optional LAN endpoint is
+HTTPS-only and binds to the configured private IPv4 address. Do not expose it to a public network
+without production TLS, origins, firewall rules, and deployment-specific protections.

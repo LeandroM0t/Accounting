@@ -9,4 +9,9 @@
     <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Microsoft/**/*.cs" />
+    <Content Remove="Microsoft/**" />
+    <None Remove="Microsoft/**" />
+  </ItemGroup>
 </Project>
