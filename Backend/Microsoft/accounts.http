@@ -1,0 +1,117 @@
+@baseUrl = http://localhost:3002/api/v1
+@adminPassword = {{adminPassword}}
+@userPassword = {{userPassword}}
+@userId = 2
+@profileId = 2
+@replacementProfileId = 1
+@clientId = 1
+@clientUserId = 3
+
+### Check one-time setup availability
+GET {{baseUrl}}/auth/bootstrap/status
+
+### Create the first company and administrator (run once)
+POST {{baseUrl}}/auth/bootstrap
+Content-Type: application/json
+
+{
+  "companyName": "Example Company",
+  "fullName": "Example Administrator",
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Sign in
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Get the current account and permissions
+GET {{baseUrl}}/auth/me
+
+### List company users
+GET {{baseUrl}}/users
+
+### Create a company user
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "fullName": "Example Accountant",
+  "email": "accountant@example.test",
+  "password": "{{userPassword}}",
+  "profileId": 1
+}
+
+### Update a company user
+PUT {{baseUrl}}/users/{{userId}}
+Content-Type: application/json
+
+{
+  "fullName": "Updated Accountant",
+  "email": "accountant@example.test",
+  "password": null,
+  "profileId": 1
+}
+
+### Delete a company user (cannot delete the signed-in user or last manager)
+DELETE {{baseUrl}}/users/{{userId}}
+
+### List access profiles
+GET {{baseUrl}}/profiles
+
+### List assignable permissions
+GET {{baseUrl}}/permissions
+
+### Create an access profile
+POST {{baseUrl}}/profiles
+Content-Type: application/json
+
+{
+  "name": "Read only",
+  "description": "Can view invoices and clients.",
+  "permissions": ["dashboard.view", "invoices.view", "clients.view"]
+}
+
+### Update profile permissions
+PUT {{baseUrl}}/profiles/{{profileId}}
+Content-Type: application/json
+
+{
+  "name": "Read only",
+  "description": "Can view invoices and clients.",
+  "permissions": ["dashboard.view", "invoices.view", "clients.view"]
+}
+
+### Delete a profile and reassign its users
+DELETE {{baseUrl}}/profiles/{{profileId}}?replacementProfileId={{replacementProfileId}}
+
+### List clients available for portal accounts
+GET {{baseUrl}}/client-users/clients
+
+### List client portal users
+GET {{baseUrl}}/client-users
+
+### Create a client portal user (requires an existing client)
+POST {{baseUrl}}/client-users
+Content-Type: application/json
+
+{
+  "clientId": {{clientId}},
+  "fullName": "Example Client User",
+  "email": "portal@example.test",
+  "password": "{{userPassword}}"
+}
+
+### Revoke a client portal account
+DELETE {{baseUrl}}/client-users/{{clientUserId}}
+
+### Get only the signed-in client's details and invoices
+GET {{baseUrl}}/portal
+
+### Sign out
+POST {{baseUrl}}/auth/logout
