@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-AO" class="auth-pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Painel conceptual do departamento de Contabilidade Finora." />
+    <title>Contabilidade | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../Faturacao/assets/dashboard.css" />
+    <link rel="stylesheet" href="../department-dashboard.css" />
+    <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <script src="../../Assets/auth-client.js" defer></script>
+    <script src="../Faturacao/assets/js/auth-guard.js" defer></script>
+    <script src="../../Assets/app-controls.js" defer></script>
+    <script src="../Faturacao/assets/js/sidebar.js" defer></script>
+    <script src="../department-dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="department-shell dashboard-shell">
+      <aside class="department-sidebar">
+        <a class="department-brand" href="../../Index.html" aria-label="Finora - início">
+          <img src="../../Login/assets/finora-logo.png" alt="" />
+          <strong>Finora</strong>
+        </a>
+        <div class="department-switcher">
+          <button class="department-switcher-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="departmentOptions">
+            <span class="department-mark">C</span>
+            <span class="department-switcher-label"><strong>Contabilidade</strong><small>Departamento actual</small></span>
+            <svg class="department-switcher-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          </button>
+          <div class="department-options" id="departmentOptions" role="menu" hidden>
+            <p class="department-options-label">Escolher departamento</p>
+            <a class="department-option" data-department="Faturacao" href="../Faturacao/dashboard.html" role="menuitem"><span class="department-option-mark">F</span>Faturação</a>
+            <a class="department-option" data-department="Contabilidade" href="../Contabilidade/dashboard.html" role="menuitem"><span class="department-option-mark">C</span>Contabilidade</a>
+            <a class="department-option" data-department="Logistica" href="../Logistica/dashboard.html" role="menuitem"><span class="department-option-mark">L</span>Logística</a>
+            <a class="department-option" data-department="RH" href="../RH/dashboard.html" role="menuitem"><span class="department-option-mark">RH</span>RH</a>
+          </div>
+        </div>
+        <p class="department-nav-label">Menu principal</p>
+        <nav class="department-nav" aria-label="Menu principal">
+          <a href="dashboard.html" data-section="dashboard" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>Dashboard</a>
+          <a href="operations.html" data-section="operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>Lançamentos</a>
+          <a href="reports.html" data-section="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" /></svg>Relatórios</a>
+          <a href="team.html" data-section="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>Equipa</a>
+        </nav>
+        <div class="department-sidebar-footer">Menu principal Finora</div>
+      </aside>
+      <div class="department-main">
+        <header class="department-topbar topbar"><span class="department-breadcrumb">Contabilidade</span></header>
+        <main class="department-content" id="overview">
+          <section class="department-heading">
+            <div><p class="department-eyebrow">Área de trabalho</p><h1>Contabilidade</h1><p>Uma visão centralizada da actividade contabilística, reconciliações e obrigações financeiras.</p></div>
+            <span class="department-status">Painel conceptual</span>
+          </section>
+          <section class="department-metrics" aria-label="Indicadores contabilísticos">
+            <article class="department-card"><span>Documentos por rever</span><strong>12</strong><small>Itens pendentes de validação</small></article>
+            <article class="department-card"><span>Reconciliações</span><strong>08</strong><small>Em curso neste período</small></article>
+            <article class="department-card"><span>Período contabilístico</span><strong>2026</strong><small>Exercício actual</small></article>
+          </section>
+          <section class="department-section" id="operations">
+            <h2>Menu de Contabilidade</h2>
+            <p>Estrutura inicial para organizar as ferramentas do departamento. Este menu permanece integrado no painel principal da Finora.</p>
+            <div class="department-concept-list" id="reports">
+              <a class="department-concept-item" href="operations.html"><strong>Lançamentos e diário</strong><p>Registo e consulta de movimentos contabilísticos.</p></a>
+              <a class="department-concept-item" href="operations.html"><strong>Reconciliação bancária</strong><p>Conferência de movimentos e saldos por conta.</p></a>
+              <a class="department-concept-item" href="reports.html"><strong>Relatórios financeiros</strong><p>Balanço, demonstração de resultados e mapas de apoio.</p></a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

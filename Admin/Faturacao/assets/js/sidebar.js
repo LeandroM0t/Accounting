@@ -1,16 +1,88 @@
 (() => {
-const sidebar = document.getElementById("sidebar");
+const sidebar = document.getElementById("sidebar") || document.querySelector(".department-sidebar");
 const dashboardShell = document.querySelector(".dashboard-shell");
+const pathParts = window.location.pathname.split("/");
+const pageName = pathParts.pop().replace(/\.html$/i, "");
+const currentFolder = pathParts.pop();
+const isBillingPage = currentFolder === "Faturacao";
+const isAdminRootPage = currentFolder === "Admin";
+const billingPath = isBillingPage ? "" : isAdminRootPage ? "Faturacao/" : "../Faturacao/";
+const departments = [
+    { folder: "Faturacao", name: "Faturação", mark: "F" },
+    { folder: "Contabilidade", name: "Contabilidade", mark: "C" },
+    { folder: "Logistica", name: "Logística", mark: "L" },
+    { folder: "RH", name: "RH", mark: "RH" },
+];
+const currentDepartment = isAdminRootPage
+    ? { folder: "Admin", name: "Administração", mark: "A" }
+    : departments.find((department) => department.folder === currentFolder) || departments[0];
+const departmentPages = {
+    Contabilidade: [
+        ["dashboard", "Dashboard", "dashboard.html", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+        ["operations", "Lançamentos", "operations.html", "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"],
+        ["reports", "Relatórios", "reports.html", "M4 19V5M4 19h17M8 15l4-4 3 2 5-7"],
+        ["team", "Equipa", "team.html", "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-1a6 6 0 0 1 12 0v1"],
+    ],
+    Logistica: [
+        ["dashboard", "Dashboard", "dashboard.html", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+        ["operations", "Operações", "operations.html", "M3 6h12v11H3zM15 10h4l3 3v4h-7zM7 19h.01M18 19h.01"],
+        ["reports", "Relatórios", "reports.html", "M4 19V5M4 19h17M8 15l4-4 3 2 5-7"],
+        ["team", "Equipa", "team.html", "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-1a6 6 0 0 1 12 0v1"],
+    ],
+    RH: [
+        ["dashboard", "Dashboard", "dashboard.html", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+        ["operations", "Colaboradores", "operations.html", "M9 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20v-1a6 6 0 0 1 12 0v1"],
+        ["reports", "Relatórios", "reports.html", "M4 19V5M4 19h17M8 15l4-4 3 2 5-7"],
+        ["team", "Processos", "team.html", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
+    ],
+};
+const departmentNavigationMarkup = `
+        <nav class="side-nav" aria-label="Navegação principal">
+          ${(departmentPages[currentFolder] || []).map(([page, label, href, icon]) => `
+            <a class="nav-link" data-department-page="${page}" href="${href}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}" /></svg>
+              ${label}
+            </a>`).join("")}
+        </nav>`;
+const rootNavigationMarkup = `
+        <nav class="side-nav" aria-label="Navegação principal">
+          ${departments.map((department) => `
+            <a class="nav-link" data-page="dashboard" href="${department.folder}/dashboard.html">
+              <span class="department-switcher-icon" aria-hidden="true">${department.mark}</span>
+              ${department.name}
+            </a>`).join("")}
+        </nav>`;
+const departmentOptionsMarkup = departments.map((department) => {
+    const isCurrent = department.folder === currentFolder;
+    const href = isCurrent
+        ? "dashboard.html"
+        : `${isAdminRootPage ? "" : "../"}${department.folder}/dashboard.html`;
+    return `<a class="department-option${isCurrent ? " is-selected" : ""}" href="${href}" role="menuitem"${isCurrent ? ' aria-current="page"' : ""}><span class="department-option-icon">${department.mark}</span>${department.name}</a>`;
+}).join("");
 
 if (sidebar && dashboardShell) {
+    sidebar.id = "sidebar";
+    sidebar.classList.remove("department-sidebar");
+    sidebar.classList.add("sidebar");
+    document.querySelector(".department-main")?.classList.add("dashboard-main");
+    if (!document.getElementById("mobileMenu")) {
+        const mobileMenu = document.createElement("button");
+        mobileMenu.className = "mobile-menu";
+        mobileMenu.id = "mobileMenu";
+        mobileMenu.type = "button";
+        mobileMenu.setAttribute("aria-label", "Abrir menu");
+        mobileMenu.setAttribute("aria-expanded", "false");
+        mobileMenu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>';
+        document.querySelector(".department-topbar")?.prepend(mobileMenu);
+    }
     sidebar.innerHTML = `
         <div class="sidebar-header">
-          <a class="brand" href="../../Index.html" aria-label="Finora - início">
+          <a class="brand" href="${isAdminRootPage ? "../Index.html" : "../../Index.html"}" aria-label="Finora - início">
             <img class="brand-symbol" src="../../Login/assets/finora-logo.png" alt="" />
             <img class="brand-wordmark" src="../../Login/assets/finora-wordmark.png" alt="Finora" />
           </a>
           <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Recolher painel" aria-controls="sidebar" aria-expanded="true" title="Recolher painel">
-            <img src="assets/interface.png" alt="" />
+            <img src="${isAdminRootPage ? "Faturacao/assets/interface.png" : "../Faturacao/assets/interface.png"}" alt="" />
           </button>
         </div>
 
@@ -28,10 +100,11 @@ if (sidebar && dashboardShell) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
             </button>
             <div class="company-dropdown-divider"></div>
-            <a class="company-manage" href="empresas.html" role="menuitem">Gerir empresas</a>
+            <a class="company-manage" href="${billingPath}empresas.html" role="menuitem">Gerir empresas</a>
           </div>
         </div>
 
+        ${isBillingPage ? `
         <nav class="side-nav" aria-label="Navegação principal">
           <a class="nav-link" data-page="dashboard" href="dashboard.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>
@@ -86,7 +159,7 @@ if (sidebar && dashboardShell) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7" /></svg>
             Relatórios <small class="nav-caption">Em breve</small>
           </a>
-        </nav>
+        </nav>` : isAdminRootPage ? rootNavigationMarkup : departmentNavigationMarkup}
 
         <div class="sidebar-bottom">
           <div class="settings-menu">
@@ -96,11 +169,11 @@ if (sidebar && dashboardShell) {
               <svg class="submenu-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
             <div class="settings-submenu" id="settingsSubmenu" role="group" aria-label="Opções" hidden>
-              <a class="settings-submenu-link" data-page="workflow" href="workflow.html">
+              <a class="settings-submenu-link" data-page="workflow" href="${billingPath}workflow.html">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="14" width="7" height="6" rx="1" /><path d="M10 7h3a2 2 0 0 1 2 2v5M14 17h-3a2 2 0 0 1-2-2v-5" /></svg>
                 <span>Workflow</span>
               </a>
-              <a class="settings-submenu-link" data-page="utilizadores" href="utilizadores.html">
+              <a class="settings-submenu-link" data-page="utilizadores" href="${isAdminRootPage ? "utilizadores.html" : "../utilizadores.html"}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20h-3" /></svg>
                 <span>Utilizadores e permissões</span>
               </a>
@@ -110,15 +183,22 @@ if (sidebar && dashboardShell) {
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.2-1.8 2.7M12 17h.01" /></svg>
             Ajuda e suporte
           </a>
-          <div class="user-profile">
-            <span class="avatar">CP</span>
-            <span><strong>Carlos Pacavira</strong><small>Administrador</small></span>
-            <button type="button" id="signOutButton" aria-label="Terminar sessão" title="Terminar sessão">↪</button>
+          <div class="department-menu">
+            <button class="department-switcher" id="departmentSwitcher" type="button" aria-label="${currentDepartment.name}, escolher departamento" aria-haspopup="menu" aria-expanded="false" aria-controls="departmentMenu">
+              <span class="department-switcher-icon" aria-hidden="true">${currentDepartment.mark}</span>
+              <span><strong>${currentDepartment.name}</strong><small>Departamento actual</small></span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div class="department-dropdown" id="departmentMenu" role="menu" aria-label="Escolher departamento" hidden>
+              <p class="company-dropdown-label">Escolher departamento</p>
+              ${departmentOptionsMarkup}
+            </div>
           </div>
         </div>`;
 
-    const pageName = window.location.pathname.split("/").pop().replace(/\.html$/i, "");
-    const activeLink = sidebar.querySelector(`[data-page="${pageName}"]`);
+    const activeLink = isBillingPage || isAdminRootPage
+        ? sidebar.querySelector(`[data-page="${pageName}"]`)
+        : sidebar.querySelector(`[data-department-page="${pageName}"]`);
     if (activeLink) {
         activeLink.classList.add("is-active");
         activeLink.setAttribute("aria-current", "page");
@@ -133,20 +213,28 @@ if (sidebar && dashboardShell) {
 
     const clientsSubmenu = document.getElementById("clientsSubmenu");
     const clientsMenuToggle = document.getElementById("clientsMenuToggle");
-    if (pageName === "empresas" || pageName === "clientes" || pageName === "utilizadores-clientes") {
+    if (clientsSubmenu && (pageName === "empresas" || pageName === "clientes" || pageName === "utilizadores-clientes")) {
         clientsSubmenu.hidden = false;
         clientsMenuToggle.setAttribute("aria-expanded", "true");
     }
 
     const companySwitcher = document.getElementById("companySwitcher");
     const companyMenu = document.getElementById("companyMenu");
+    const departmentSwitcher = document.getElementById("departmentSwitcher");
+    const departmentMenu = document.getElementById("departmentMenu");
 
     function closeCompanyMenu() {
         companyMenu.hidden = true;
         companySwitcher.setAttribute("aria-expanded", "false");
     }
 
+    function closeDepartmentMenu() {
+        departmentMenu.hidden = true;
+        departmentSwitcher.setAttribute("aria-expanded", "false");
+    }
+
     function closeSubmenu(toggle, submenu) {
+        if (!toggle || !submenu) return;
         submenu.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
     }
@@ -157,13 +245,24 @@ if (sidebar && dashboardShell) {
         event.currentTarget.setAttribute("aria-expanded", String(!isCollapsed));
         event.currentTarget.setAttribute("aria-label", label);
         event.currentTarget.title = label;
-        if (isCollapsed) closeCompanyMenu();
+        if (isCollapsed) {
+            closeCompanyMenu();
+            closeDepartmentMenu();
+        }
     });
 
     companySwitcher.addEventListener("click", function () {
         const isOpening = companyMenu.hidden;
         companyMenu.hidden = !isOpening;
         companySwitcher.setAttribute("aria-expanded", String(isOpening));
+        closeDepartmentMenu();
+    });
+
+    departmentSwitcher.addEventListener("click", function () {
+        const isOpening = departmentMenu.hidden;
+        departmentMenu.hidden = !isOpening;
+        departmentSwitcher.setAttribute("aria-expanded", String(isOpening));
+        closeCompanyMenu();
     });
 
     settingsMenuToggle.addEventListener("click", function () {
@@ -176,7 +275,7 @@ if (sidebar && dashboardShell) {
         }
     });
 
-    clientsMenuToggle.addEventListener("click", function () {
+    clientsMenuToggle?.addEventListener("click", function () {
         const isOpening = clientsSubmenu.hidden;
         clientsSubmenu.hidden = !isOpening;
         clientsMenuToggle.setAttribute("aria-expanded", String(isOpening));
@@ -188,6 +287,7 @@ if (sidebar && dashboardShell) {
 
     document.addEventListener("click", function (event) {
         if (!event.target.closest(".company-menu")) closeCompanyMenu();
+        if (!event.target.closest(".department-menu")) closeDepartmentMenu();
         if (!event.target.closest(".settings-menu")) {
             closeSubmenu(settingsMenuToggle, settingsSubmenu);
         }
@@ -206,37 +306,37 @@ if (sidebar && dashboardShell) {
             closeCompanyMenu();
             companySwitcher.focus();
         }
+        if (!departmentMenu.hidden) {
+            closeDepartmentMenu();
+            departmentSwitcher.focus();
+        }
         if (!settingsSubmenu.hidden) {
             closeSubmenu(settingsMenuToggle, settingsSubmenu);
             settingsMenuToggle.focus();
         }
-        if (!clientsSubmenu.hidden) {
+        if (clientsSubmenu && !clientsSubmenu.hidden) {
             closeSubmenu(clientsMenuToggle, clientsSubmenu);
             clientsMenuToggle.focus();
         }
     });
 
-    document.getElementById("mobileMenu").addEventListener("click", function (event) {
+    document.getElementById("mobileMenu")?.addEventListener("click", function (event) {
         const isOpen = sidebar.classList.toggle("is-open");
         event.currentTarget.setAttribute("aria-expanded", String(isOpen));
     });
 
-    document.getElementById("signOutButton").addEventListener("click", function () {
-        window.finoraAuth.logout().catch((error) => {
-            window.alert(window.finoraTranslate?.(error.message) || error.message);
-        });
-    });
-
     window.finoraAuth?.ready.then(function (user) {
         if (!user) return;
-        const name = sidebar.querySelector(".user-profile strong");
-        const role = sidebar.querySelector(".user-profile small");
-        const avatar = sidebar.querySelector(".user-profile .avatar");
-        name.textContent = user.fullName;
-        role.textContent = user.profileName || "Utilizador";
-        avatar.textContent = user.fullName.trim().split(/\s+/).slice(0, 2)
-            .map((part) => part[0] || "").join("").toLocaleUpperCase();
         window.finoraAuth.applyPermissions(sidebar);
+        const userControlLink = sidebar.querySelector('[data-page="utilizadores"]');
+        if (userControlLink) {
+            const userControlUrl = new URL(
+                isAdminRootPage ? "utilizadores.html" : "../utilizadores.html",
+                window.location.href,
+            );
+            userControlUrl.searchParams.set("userId", String(user.id));
+            userControlLink.href = userControlUrl.href;
+        }
         document.querySelectorAll(".nav-group, .settings-menu").forEach((group) => {
             const links = [...group.querySelectorAll("[data-page]")];
             if (links.length && links.every((link) => link.hidden)) group.hidden = true;

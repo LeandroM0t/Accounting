@@ -490,6 +490,110 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.department-menu {
+  position: relative;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.department-switcher {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+}
+
+.department-switcher:hover,
+.department-switcher[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.department-switcher > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.department-switcher strong {
+  font-size: 10px;
+}
+
+.department-switcher small {
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 8px;
+}
+
+.department-switcher > svg {
+  width: 13px;
+  height: 13px;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.department-switcher-icon,
+.department-option-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.department-dropdown {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  bottom: calc(100% + 6px);
+  left: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 12px 30px rgba(21, 33, 54, 0.18);
+}
+
+.department-dropdown[hidden] {
+  display: none;
+}
+
+.department-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+
+.department-option:hover,
+.department-option.is-selected {
+  background: #f0f3f8;
+}
+
+.department-option-icon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  background: #edf1ff;
+  color: var(--blue);
+  font-size: 8px;
+}
+
 .dashboard-main {
   min-height: 100vh;
   margin-left: 236px;
@@ -2937,6 +3041,8 @@ td a:hover {
 .dashboard-shell.is-sidebar-collapsed .brand-wordmark,
 .dashboard-shell.is-sidebar-collapsed .company-info,
 .dashboard-shell.is-sidebar-collapsed .company-switcher > svg,
+.dashboard-shell.is-sidebar-collapsed .department-switcher > span:nth-child(2),
+.dashboard-shell.is-sidebar-collapsed .department-switcher > svg,
 .dashboard-shell.is-sidebar-collapsed .nav-link small,
 .dashboard-shell.is-sidebar-collapsed .user-profile > span:nth-child(2),
 .dashboard-shell.is-sidebar-collapsed .user-profile > button {
@@ -2955,6 +3061,17 @@ td a:hover {
   right: auto;
   left: calc(100% + 8px);
   width: 220px;
+}
+
+.dashboard-shell.is-sidebar-collapsed .department-switcher {
+  justify-content: center;
+}
+
+.dashboard-shell.is-sidebar-collapsed .department-dropdown {
+  right: auto;
+  bottom: 0;
+  left: calc(100% + 8px);
+  width: 190px;
 }
 
 .dashboard-shell.is-sidebar-collapsed .nav-link {

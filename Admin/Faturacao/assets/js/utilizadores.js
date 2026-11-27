@@ -491,8 +491,10 @@ async function loadTeamData() {
         permissionCatalog = permissionsPayload.data;
         renderProfiles();
         renderUsers();
+        return true;
     } catch (error) {
         showToast(error.message);
+        return false;
     }
 }
 
@@ -710,6 +712,19 @@ globalSearch.addEventListener("input", () => {
     filterUsers();
 });
 
-window.finoraAuth.ready.then((user) => {
-    if (user) loadTeamData();
+window.finoraAuth.ready.then(async (user) => {
+    if (!user) return;
+    const loaded = await loadTeamData();
+    const requestedUserId = new URLSearchParams(window.location.search).get("userId");
+    if (!loaded || !requestedUserId) return;
+    if (requestedUserId !== String(user.id)) {
+        showToast("Este atalho só pode abrir a conta actualmente autenticada.");
+        return;
+    }
+    const currentUser = users.find((record) => String(record.id) === requestedUserId);
+    if (!currentUser) {
+        showToast("Não foi possível encontrar o utilizador actualmente autenticado.");
+        return;
+    }
+    openUserDialog(currentUser);
 });

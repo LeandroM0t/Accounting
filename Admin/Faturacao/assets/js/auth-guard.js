@@ -1,6 +1,18 @@
 (() => {
   const pageRoutes = {
     dashboard: ["dashboard.view", "dashboard.html"],
+    "contabilidade-dashboard": ["dashboard.view", "dashboard.html"],
+    "contabilidade-operations": ["dashboard.view", "dashboard.html"],
+    "contabilidade-reports": ["dashboard.view", "dashboard.html"],
+    "contabilidade-team": ["dashboard.view", "dashboard.html"],
+    "logistica-dashboard": ["dashboard.view", "dashboard.html"],
+    "logistica-operations": ["dashboard.view", "dashboard.html"],
+    "logistica-reports": ["dashboard.view", "dashboard.html"],
+    "logistica-team": ["dashboard.view", "dashboard.html"],
+    "rh-dashboard": ["dashboard.view", "dashboard.html"],
+    "rh-operations": ["dashboard.view", "dashboard.html"],
+    "rh-reports": ["dashboard.view", "dashboard.html"],
+    "rh-team": ["dashboard.view", "dashboard.html"],
     facturas: ["invoices.view", "facturas.html"],
     clientes: ["clients.view", "clientes.html"],
     empresas: ["companies.view", "empresas.html"],
@@ -12,7 +24,7 @@
     relatorios: ["reports.view", "relatorios.html"],
     workflow: ["workflows.view", "workflow.html"],
     "workflow-builder": ["workflows.view", "workflow-builder.html"],
-    utilizadores: ["users.view", "utilizadores.html"],
+    utilizadores: ["users.view", "../utilizadores.html"],
     "utilizadores-clientes": ["client_users.view", "utilizadores-clientes.html"],
     opcoes: ["settings.view", "opcoes.html"],
   };
@@ -42,7 +54,11 @@
       .map((page) => pageRoutes[page])
       .find(([permission]) => hasPermission(user, permission));
     if (target) {
-      window.location.replace(new URL(target[1], window.location.href).href);
+      const currentFolder = window.location.pathname.split("/").filter(Boolean).slice(-2, -1)[0];
+      const targetPath = currentFolder?.toLocaleLowerCase() === "admin"
+        ? `Faturacao/${target[1]}`
+        : target[1];
+      window.location.replace(new URL(targetPath, window.location.href).href);
       return;
     }
     window.location.replace(loginUrl());
@@ -112,9 +128,16 @@
       const payload = await window.finoraApi.request("/auth/me");
       const user = payload.user;
       window.finoraAuth.user = user;
-      const pageName = window.location.pathname.split("/").pop().replace(/\.html$/i, "");
+      const pathParts = window.location.pathname.split("/");
+      const fileName = pathParts.pop().replace(/\.html$/i, "");
+      const directoryName = pathParts.pop().toLocaleLowerCase();
+      const sectionPageName = `${directoryName}-${fileName}`;
+      const departmentDashboardName = `${directoryName}-dashboard`;
+      const pageName = fileName === "dashboard" && pageRoutes[departmentDashboardName]
+        ? departmentDashboardName
+        : pageRoutes[sectionPageName] ? sectionPageName : fileName;
       if (user.clientId !== null && user.clientId !== undefined && pageName !== "client-portal") {
-        window.location.replace(new URL("client-portal.html", window.location.href).href);
+        window.location.replace(new URL("../Faturacao/client-portal.html", window.location.href).href);
         return null;
       }
       if (pageName === "client-portal") {
