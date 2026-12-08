@@ -7,6 +7,11 @@ const setupButton = document.getElementById("setupFirstAdmin");
 const bootstrapDialog = document.getElementById("bootstrapDialog");
 const bootstrapForm = document.getElementById("bootstrapForm");
 const bootstrapMessage = document.getElementById("bootstrapMessage");
+const offlineWorkspaceLink = document.getElementById("openOfflineWorkspace");
+const localHosts = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+offlineWorkspaceLink.hidden = window.location.protocol !== "file:"
+    && !localHosts.has(window.location.hostname.toLowerCase());
 
 function showMessage(element, message) {
     const text = message === "Failed to fetch"

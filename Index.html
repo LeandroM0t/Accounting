@@ -10,8 +10,11 @@
     <script src="Assets/app-controls.js" defer></script>
 
     <script>
-      //Redirection to the login
-      window.location.replace("/Login/login.html");
+      window.location.replace(
+        window.location.protocol === "file:"
+          ? "Admin/Faturacao/dashboard.html?offline=1"
+          : "/Login/login.html",
+      );
     </script>
   </head>
   <body>

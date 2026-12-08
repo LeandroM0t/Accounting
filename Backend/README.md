@@ -103,6 +103,26 @@ The API defaults to `http://localhost:3001`. It also serves the HTML application
 `/Index.html` and the `Assets`, `Admin/Faturacao`, and `Login` paths. Only those frontend
 directories are exposed; the backend source, configuration, and database schema are not.
 
+## Excel import and local workspace
+
+With the files on this computer, open `Index.html` directly or open
+`http://localhost:3001/Login/login.html` and choose **Abrir espaço local sem base de dados**.
+The local workspace does not read from or write to the database or require database authorization.
+Excel imports made there are queued in this browser; sign in normally once the database is available,
+open **Importar dados**, and synchronize the pending imports. Anyone with access to this computer
+and browser profile can access the local workspace and its queued files, so do not use it on a shared
+or untrusted computer for confidential work.
+
+The import screen accepts `.xlsx` workbooks (up to 20 MB, 5,000 rows) and uses the first worksheet.
+Use **Descarregar modelo CSV** for the selected record type, open it in Excel, and save it as `.xlsx`
+before importing. Client records use `name`, `email`, `phone`, and `taxNumber`; products use
+`name`, `description`, `unitPrice`, `currency`, and `isActive`. Invoice files use one row per line
+item and the columns `invoiceNumber`, `clientEmail`, `issueDate`, `dueDate`, `status`, `currency`,
+`taxRate`, `discount`, `description`, `quantity`, `unitPrice`, and optional `productName`.
+Clients and products referenced by invoices must already exist. Existing clients, products, and
+invoice numbers are skipped rather than overwritten. The import screen refreshes its database view
+every five seconds while online.
+
 Override the connection locally without changing source control by setting
 `ConnectionStrings__Finora`, for example:
 

@@ -68,6 +68,9 @@
 
   async function request(path, options = {}) {
     const method = (options.method || "GET").toUpperCase();
+    if (window.finoraAuth?.isOffline) {
+      throw new Error("This section is unavailable in the local workspace. No database request was made.");
+    }
     if (window.finoraAuth?.isDemoUnavailable) {
       throw new Error("O modo de demonstração só está disponível localmente.");
     }

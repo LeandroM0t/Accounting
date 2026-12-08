@@ -15,6 +15,7 @@
     "rh-team": ["dashboard.view", "dashboard.html"],
     facturas: ["invoices.view", "facturas.html"],
     clientes: ["clients.view", "clientes.html"],
+    "importar-dados": ["clients.view", "importar-dados.html"],
     empresas: ["companies.view", "empresas.html"],
     produtos: ["products.view", "produtos.html"],
     pagamentos: ["payments.view", "pagamentos.html"],
@@ -34,9 +35,13 @@
     "empresas",
   ];
   const demoRequested = new URLSearchParams(window.location.search).get("demo") === "1";
+  const offlineRequested = new URLSearchParams(window.location.search).get("offline") === "1";
   const demoAppPath = window.location.pathname.toLocaleLowerCase().includes("/admin/");
   const localDemoHosts = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
   const isLocalDemo = demoRequested && demoAppPath
+    && (window.location.protocol === "file:"
+      || localDemoHosts.has(window.location.hostname.toLocaleLowerCase()));
+  const isOffline = offlineRequested && demoAppPath
     && (window.location.protocol === "file:"
       || localDemoHosts.has(window.location.hostname.toLocaleLowerCase()));
   let navigationObserver;
@@ -143,6 +148,16 @@
     banner.hidden = false;
   }
 
+  function showOfflineBanner() {
+    const banner = document.createElement("div");
+    banner.id = "offlineModeBanner";
+    banner.className = "demo-mode-banner";
+    banner.setAttribute("role", "status");
+    banner.textContent = "Espaço local — os dados ficam neste navegador e não são enviados à base de dados. Inicie sessão quando a ligação voltar para sincronizar importações.";
+    const host = document.querySelector(".dashboard-main, .department-main, .page-content, main");
+    (host || document.body).prepend(banner);
+  }
+
   function keepDemoNavigationLocal() {
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
@@ -151,12 +166,47 @@
       const destination = new URL(link.href, window.location.href);
       if (destination.origin !== window.location.origin
         || !destination.pathname.toLocaleLowerCase().includes("/admin/")) return;
-      destination.searchParams.set("demo", "1");
+      if (isOffline) destination.searchParams.set("offline", "1");
+      else destination.searchParams.set("demo", "1");
       link.href = destination.href;
     }, true);
   }
 
   async function loadSession() {
+    if (offlineRequested && demoAppPath && !isOffline) {
+      document.documentElement.classList.remove("auth-pending");
+      const message = document.createElement("main");
+      message.className = "auth-error";
+      message.setAttribute("role", "alert");
+      const title = document.createElement("h1");
+      title.textContent = "Espaço local indisponível";
+      const detail = document.createElement("p");
+      detail.textContent = "O espaço local só pode ser aberto neste computador.";
+      message.append(title, detail);
+      document.body.append(message);
+      return null;
+    }
+
+    if (isOffline) {
+      const permissions = [...new Set(Object.values(pageRoutes).map(([permission]) => permission))];
+      const user = {
+        id: 0,
+        fullName: "Utilizador local",
+        email: "local@example.invalid",
+        profileName: "Espaço local",
+        clientId: null,
+        permissions,
+      };
+      window.finoraAuth.user = user;
+      document.documentElement.dataset.offlineMode = "true";
+      showOfflineBanner();
+      keepDemoNavigationLocal();
+      updateNavigation(user);
+      updateIdentity(user);
+      document.documentElement.classList.remove("auth-pending");
+      return user;
+    }
+
     if (demoRequested && demoAppPath) {
       if (!isLocalDemo) {
         document.documentElement.dataset.demoUnavailable = "true";
@@ -260,11 +310,12 @@
   window.finoraAuth = {
     isDemo: isLocalDemo,
     isDemoUnavailable: demoRequested && demoAppPath && !isLocalDemo,
+    isOffline,
     ready: null,
     user: null,
     applyPermissions: applyRouteVisibility,
     logout: async () => {
-      if (isLocalDemo) {
+      if (isLocalDemo || isOffline) {
         window.location.replace(loginUrl(false));
         return;
       }

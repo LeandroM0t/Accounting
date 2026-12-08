@@ -16,7 +16,9 @@ const departments = [
 const currentDepartment = isAdminRootPage
     ? { folder: "Admin", name: "Administração", mark: "A" }
     : departments.find((department) => department.folder === currentFolder) || departments[0];
-const companyName = window.finoraAuth?.isDemo ? "Empresa de demonstração" : "St. Andrews";
+const companyName = window.finoraAuth?.isOffline
+    ? "Espaço local"
+    : window.finoraAuth?.isDemo ? "Empresa de demonstração" : "St. Andrews";
 const departmentPages = {
     Contabilidade: [
         ["dashboard", "Dashboard", "dashboard.html", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
@@ -139,6 +141,10 @@ if (sidebar && dashboardShell) {
           <a class="nav-link" data-page="produtos" href="produtos.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10" /></svg>
             Produtos <small class="nav-caption">Em breve</small>
+          </a>
+          <a class="nav-link" data-page="importar-dados" href="importar-dados.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 14v5h16v-5" /></svg>
+            Importar dados
           </a>
           <a class="nav-link" data-page="logistica" href="logistica.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v11H3zM15 10h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18.5" cy="19" r="1.5" /></svg>

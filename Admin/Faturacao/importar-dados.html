@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-AO" class="auth-pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Importe clientes, produtos e facturas de ficheiros Excel." />
+    <title>Importar dados | Finora</title>
+    <link rel="icon" type="image/png" href="../../Login/assets/finora-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/dashboard.css" />
+    <link rel="stylesheet" href="assets/import-data.css" />
+    <link rel="stylesheet" href="../../Assets/app-controls.css" />
+    <script src="../../Assets/vendor/fflate.js" defer></script>
+    <script src="../../Assets/excel-workbook.js" defer></script>
+    <script src="../../Assets/local-workspace.js" defer></script>
+    <script src="../../Assets/auth-client.js" defer></script>
+    <script src="assets/js/auth-guard.js" defer></script>
+    <script src="../../Assets/app-controls.js" defer></script>
+    <script src="assets/js/sidebar.js" defer></script>
+    <script src="assets/js/import-data.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar" id="sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><a href="dashboard.html">Faturação</a><span class="crumb-separator">›</span><strong>Importar dados</strong></div>
+        </header>
+        <main class="page-content import-data-content">
+          <section class="page-heading">
+            <div>
+              <h1>Importar dados</h1>
+              <p>Adicione clientes, produtos e facturas a partir de um ficheiro Excel.</p>
+            </div>
+          </section>
+
+          <section class="panel import-panel" aria-labelledby="importPanelTitle">
+            <div class="import-panel-heading">
+              <div>
+                <h2 id="importPanelTitle">Escolha os dados para importar</h2>
+                <p>O ficheiro deve estar no formato .xlsx e ter os cabeçalhos indicados abaixo na primeira folha.</p>
+              </div>
+              <button class="button button-secondary" id="downloadTemplate" type="button">Descarregar modelo CSV</button>
+            </div>
+            <form id="importForm">
+              <label class="import-field">
+                <span>Tipo de dados</span>
+                <select id="importType" required>
+                  <option value="clients">Clientes</option>
+                  <option value="products">Produtos</option>
+                  <option value="invoices">Facturas</option>
+                </select>
+              </label>
+              <p class="import-columns" id="importColumns"></p>
+              <label class="import-field">
+                <span>Ficheiro Excel</span>
+                <input id="excelFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+              </label>
+              <div class="import-actions">
+                <button class="button button-primary" id="importSubmit" type="submit">Importar ficheiro</button>
+                <button class="button button-secondary" id="syncImports" type="button" hidden>Sincronizar importações pendentes</button>
+              </div>
+            </form>
+            <p class="import-status" id="importStatus" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="panel live-data-panel" id="liveDataPanel" aria-labelledby="liveDataHeading">
+            <div class="import-panel-heading">
+              <div>
+                <h2 id="liveDataHeading">Dados actuais</h2>
+                <p id="liveDataDescription">A carregar registos da base de dados…</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead id="liveDataHead"></thead>
+                <tbody id="liveDataRows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel pending-panel" aria-labelledby="pendingHeading">
+            <div class="import-panel-heading">
+              <div>
+                <h2 id="pendingHeading">Importações locais pendentes</h2>
+                <p>Os ficheiros importados no espaço local são guardados neste navegador até serem sincronizados.</p>
+              </div>
+              <span class="count-badge" id="pendingCount">0</span>
+            </div>
+            <ul id="pendingImports" class="pending-imports"></ul>
+          </section>
+          <p class="import-live-status" id="importLiveStatus" role="status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
